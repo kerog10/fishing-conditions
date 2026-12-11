@@ -1,8 +1,43 @@
 {
   "source": "kingfisher",
   "url": "https://www.kingfisher.co.za/",
-  "builtAt": "2026-11-27T10:54:11.121Z",
+  "builtAt": "2026-12-11T18:14:00.527Z",
   "entries": [
+    {
+      "id": 34627,
+      "date": "2026-12-10T08:06:24Z",
+      "title": "KZN Fishing Report (10 December 2026)",
+      "link": "https://www.kingfisher.co.za/kzn-fishing-report-10-december-2026/",
+      "excerpt": "Dorado Fever Grips KZN as Shad Season Explodes Along the Coast KwaZulu-Natal’s coastline has sprung to life despite a week dominated by gale-force winds and rough seas. Anglers who managed to fish around the weather windows were richly rewarded, with offshore gamefish action reaching summer-season levels and rock and surf…",
+      "regions": {
+        "north": {
+          "species": []
+        },
+        "south": {
+          "species": [
+            "Blacktail",
+            "Garrick",
+            "Grunter",
+            "Kingfish",
+            "Kob",
+            "Shad",
+            "Stumpnose"
+          ]
+        }
+      }
+    },
+    {
+      "id": 34625,
+      "date": "2026-12-03T07:40:54Z",
+      "title": "KZN Fishing Report (03 December 2026)",
+      "link": "https://www.kingfisher.co.za/kzn-fishing-report-03-december-2026/",
+      "excerpt": "SHAD FEVER & RAGGIE MADNESS HIT THE SOUTH COAST! Rock & Surf: The South Coast has absolutely exploded into life and if there was ever a weekend to be standing on a beach with a rod in hand, this is it! THE KINGFISHER ANNUAL CLEARANCE SALE IS HERE! It’s back……",
+      "regions": {
+        "south": {
+          "species": []
+        }
+      }
+    },
     {
       "id": 34201,
       "date": "2026-11-26T13:49:00Z",
@@ -96,51 +131,6 @@
       "link": "https://www.kingfisher.co.za/kzn-fishing-report-08-october-2026/",
       "excerpt": "KZN COAST ERUPTS WITH FISHING ACTION Cancel the excuses and hit the water this weekend! Rock & Surf: The edible fishing along the East Coast has absolutely exploded over the last few days, and anglers putting in the hours are being rewarded in a big way. Brusher are chewing with…",
       "regions": {}
-    },
-    {
-      "id": 31006,
-      "date": "2026-10-01T08:48:30Z",
-      "title": "KZN Fishing Report (01 October 2026)",
-      "link": "https://www.kingfisher.co.za/kzn-fishing-report-01-october-2026/",
-      "excerpt": "THE FISH ARE HERE… AND THE EAST COAST IS AMPED! Rock & Surf: If you’ve been waiting for a sign to get the tackle together, sharpen those hooks and hit the East Coast this weekend, this is it! The edible fishing has really come alive along the beaches over the…",
-      "regions": {}
-    },
-    {
-      "id": 30776,
-      "date": "2026-09-17T08:24:57Z",
-      "title": "KZN Fishing Report (17 September 2026)",
-      "link": "https://www.kingfisher.co.za/kzn-fishing-report-17-september-2026/",
-      "excerpt": "PREDATORS ON THE PROWL AS KZN COAST HEATS UP KwaZulu-Natal anglers have plenty to be excited about this weekend, with reports from the coastline pointing to a significant increase in activity from Durban through to the lower South Coast. A combination of baitfish movement, improving water conditions and the arrival…",
-      "regions": {
-        "south": {
-          "species": [
-            "Blacktail",
-            "Garrick",
-            "Kingfish",
-            "Kob",
-            "Rockcod",
-            "Shad",
-            "Snoek",
-            "Tuna"
-          ]
-        },
-        "north": {
-          "species": [
-            "Couta",
-            "Snoek",
-            "Tuna"
-          ]
-        },
-        "central": {
-          "species": [
-            "Couta",
-            "Rockcod",
-            "Sardine",
-            "Snoek",
-            "Tuna"
-          ]
-        }
-      }
     }
   ]
 }
