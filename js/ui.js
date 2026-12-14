@@ -175,6 +175,7 @@ export function renderSpotResults(target, results, onPick, { activeIndex = -1 } 
     const item = el('li');
     const label = [r.name, r.admin, r.country].filter(Boolean).join(', ');
     const button = el('button', i === activeIndex ? 'active' : null, label);
+    if (r.hint) button.appendChild(el('span', 'result-hint', r.hint));
     button.type = 'button';
     button.id = `suggest-${i}`;
     button.setAttribute('role', 'option');

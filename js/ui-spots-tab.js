@@ -18,11 +18,11 @@ function tideLine(tide) {
   return bits.join(' · ');
 }
 
-export function renderSpotsTab(target, cards, { onOpen, onRemove, onClearAll, start }) {
+export function renderSpotsTab(target, cards, { onOpen, onRemove, start }) {
   target.replaceChildren();
 
   if (!cards.length) {
-    target.appendChild(el('p', 'empty', 'No spots saved yet. Preview a place, then add it to compare.'));
+    target.appendChild(el('p', 'empty', 'No spots saved yet. Search for a place, then tap Save this spot.'));
     if (start) renderGetStarted(target, start);
     return;
   }
@@ -68,10 +68,4 @@ export function renderSpotsTab(target, cards, { onOpen, onRemove, onClearAll, st
 
     target.appendChild(card);
   }
-
-  const clear = el('button', 'clear-all', 'Clear all');
-  clear.type = 'button';
-  clear.title = 'Remove every saved spot and cached forecast';
-  clear.addEventListener('click', onClearAll);
-  target.appendChild(clear);
 }

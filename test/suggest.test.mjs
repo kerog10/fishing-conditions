@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createSuggester } from '../js/suggest.js';
+import { createSuggester, quickPicks } from '../js/suggest.js';
 
 // A hand-cranked clock. Debounce tested against real timers is a slow,
 // flaky test; here the pending callback is run exactly when the test says so.
@@ -129,4 +129,40 @@ test('cancel drops a search that is already pending', async () => {
   await Promise.resolve();
 
   assert.equal(calls, 0);
+});
+
+// --- quick picks, shown before anything is typed ---------------------------
+
+const STARTERS = [
+  { name: 'Blue Lagoon', lat: -29.81, lon: 31.04 },
+  { name: 'Scottburgh', lat: -30.29, lon: 30.76 },
+];
+
+test('quick picks lead with location, then saved spots, then popular beaches', () => {
+  const picks = quickPicks({
+    canLocate: true,
+    spots: [{ id: 'a', name: 'Stiebel Rocks', lat: -30.6, lon: 30.5 }],
+    starters: STARTERS,
+  });
+
+  assert.deepEqual(picks.map((p) => p.name), ['Use my location', 'Stiebel Rocks', 'Blue Lagoon', 'Scottburgh']);
+  assert.equal(picks[0].action, 'locate');
+  assert.equal(picks[1].spotId, 'a');
+  assert.equal(picks[1].hint, 'Saved');
+  assert.equal(picks[2].hint, 'Popular');
+});
+
+test('a starter already saved is not offered twice', () => {
+  const picks = quickPicks({
+    spots: [{ id: 'b', name: 'Scottburgh', lat: -30.29, lon: 30.76 }],
+    starters: STARTERS,
+  });
+
+  assert.deepEqual(picks.map((p) => `${p.name}:${p.hint}`), ['Scottburgh:Saved', 'Blue Lagoon:Popular']);
+});
+
+test('without geolocation there is no location pick', () => {
+  const picks = quickPicks({ canLocate: false, starters: STARTERS });
+
+  assert.equal(picks.some((p) => p.action === 'locate'), false);
 });

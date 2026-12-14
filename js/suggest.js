@@ -64,3 +64,16 @@ export function createSuggester({
 
   return { query, cancel };
 }
+
+// What the search box offers before anything is typed, so a focused but empty
+// field is never a dead end. Starters already saved are not offered twice.
+export function quickPicks({ canLocate = false, spots = [], starters = [] } = {}) {
+  const saved = new Set(spots.map((s) => s.name));
+  return [
+    ...(canLocate ? [{ name: 'Use my location', action: 'locate' }] : []),
+    ...spots.map((s) => ({ name: s.name, lat: s.lat, lon: s.lon, spotId: s.id, hint: 'Saved' })),
+    ...starters
+      .filter((s) => !saved.has(s.name))
+      .map((s) => ({ name: s.name, lat: s.lat, lon: s.lon, hint: 'Popular' })),
+  ];
+}

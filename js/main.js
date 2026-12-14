@@ -10,7 +10,7 @@ import { renderHero, renderWindows, renderSpotResults, highlightResult, setStatu
 import { buildTable } from './table.js';
 import { renderTable } from './ui-table.js';
 import { renderSpotChips, renderCompare, renderPreview } from './ui-compare.js';
-import { createSuggester } from './suggest.js';
+import { createSuggester, quickPicks } from './suggest.js';
 import { CONFIG } from './config.js';
 import { createTabs } from './tabs.js';
 import { initialMapOpen, readMapOpen, rememberMapOpen } from './map-disclosure.js';
@@ -37,7 +37,8 @@ const els = {
   spots: $('spots'),
   preview: $('preview'),
   mapDetails: $('map-details'),
-  searchToggle: $('search-toggle'),
+  appMenu: $('app-menu'),
+  resetApp: $('reset-app'),
   compare: $('compare'),
   compareSection: $('compare-section'),
   searchForm: $('spot-search-form'),
@@ -96,8 +97,6 @@ function nearestIndex(hours, now = Date.now()) {
 const canLocate = Boolean(globalThis.isSecureContext && navigator.geolocation);
 
 function goTo(lat, lon, name) {
-  // Open, so the preview's Add button is in view.
-  els.mapDetails.open = true;
   // moveTo fires onPick with bare coordinates; this call wins with the name.
   map.moveTo(lat, lon);
   previewPoint(lat, lon, name);
@@ -266,7 +265,6 @@ function paintSpotCards() {
       tabs.select('days');
     },
     onRemove: removeSpotById,
-    onClearAll: clearEverything,
     start: startOptions(),
   });
 }
@@ -298,20 +296,21 @@ function removeSpotById(id) {
   paintDetail();
 }
 
+function selectSpot(id) {
+  state.active = id;
+  state.preview = null;
+  state.openDay = null;
+  state.openSlot = null;
+  renderPreview(els.preview, null);
+  const spot = state.spots.find((s) => s.id === id);
+  if (spot) map.setPreview(spot.lat, spot.lon);
+  paintChips();
+  paintDetail();
+}
+
 function paintChips() {
   renderSpotChips(els.spots, state.spots, state.active, {
-    onSelect(id) {
-      state.active = id;
-      state.preview = null;
-      state.openDay = null;
-      state.openSlot = null;
-      renderPreview(els.preview, null);
-      const spot = state.spots.find((s) => s.id === id);
-      if (spot) map.setPreview(spot.lat, spot.lon);
-      paintChips();
-      paintDetail();
-    },
-    onClearAll: clearEverything,
+    onSelect: selectSpot,
     onRemove: removeSpotById,
   });
   map.setMarkers(state.spots, state.active);
@@ -332,7 +331,7 @@ function paintPreviewBar() {
     name: state.preview.name,
     score: hours?.length ? hours[nearestIndex(hours)].final : null,
     canAdd: !already && !full,
-    reason: already ? 'Already comparing' : (full ? `Limit is ${CONFIG.spots.max} spots` : ''),
+    reason: already ? 'Saved' : (full ? `Limit is ${CONFIG.spots.max} spots` : ''),
   }, {
     onAdd() {
       const spot = makeSpot(state.preview.lat, state.preview.lon, state.preview.name);
@@ -435,13 +434,11 @@ els.mapDetails.addEventListener('toggle', () => {
   if (els.mapDetails.open) map.invalidateSize();
 });
 
-// The search field costs a whole row above the fold and is used rarely once
-// spots are saved, so it collapses behind its own button.
-els.searchToggle.addEventListener('click', () => {
-  const open = els.searchForm.hidden;
-  els.searchForm.hidden = !open;
-  els.searchToggle.setAttribute('aria-expanded', String(open));
-  if (open) els.search.focus();
+// Reset lives in the menu, away from everyday controls, because it wipes
+// every saved spot.
+els.resetApp.addEventListener('click', () => {
+  els.appMenu.open = false;
+  clearEverything();
 });
 
 // --- Place search -----------------------------------------------------------
@@ -453,10 +450,19 @@ let suggestions = [];
 let activeIndex = -1;
 
 function choose(r) {
-  const name = [r.name, r.admin, r.country].filter(Boolean).join(', ');
-  els.search.value = name;
   closeSuggestions();
   suggester.cancel();
+  if (r.action === 'locate') {
+    locate();
+    return;
+  }
+  if (r.spotId) {
+    els.search.value = '';
+    selectSpot(r.spotId);
+    return;
+  }
+  const name = [r.name, r.admin, r.country].filter(Boolean).join(', ');
+  els.search.value = name;
   // moveTo fires onPick, which previews the bare coordinates; this call
   // re-previews with the place name and wins because it bumps pending.
   map.moveTo(r.lat, r.lon);
@@ -492,13 +498,21 @@ function moveActive(step) {
 
 const suggester = createSuggester({
   search: (term) => geocode(term, map.center()),
-  onResults: showSuggestions,
+  // An emptied box goes back to the quick picks rather than to nothing.
+  onResults: (results, term) => (term ? showSuggestions(results) : showQuickPicks()),
   // A failed look-up while typing is not worth an error banner: the next
   // keystroke usually fixes it, and the map is still there to tap.
   onError: () => {},
 });
 
+function showQuickPicks() {
+  showSuggestions(quickPicks({ canLocate, spots: state.spots, starters: CONFIG.starters }));
+}
+
 els.search.addEventListener('input', () => suggester.query(els.search.value));
+els.search.addEventListener('focus', () => {
+  if (!els.search.value.trim()) showQuickPicks();
+});
 
 els.search.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {

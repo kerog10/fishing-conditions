@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { setStatus, renderHero, renderWindows, bestLine } from '../js/ui.js';
+import { setStatus, renderHero, renderWindows, bestLine, renderSpotResults } from '../js/ui.js';
 
 function makeStatusElement() {
   const classes = new Set();
@@ -255,6 +255,20 @@ test('a first visit is offered its location and starter beaches', () => {
   assert.equal(located, 1);
   assert.deepEqual(picked, ['Scottburgh']);
   assert.ok(byText('Open the map'), 'the map stays on offer');
+});
+
+test('a quick pick shows its hint beside the name', () => {
+  const target = makeNode('ul');
+  target.hidden = true;
+  globalThis.document = {
+    createElement: (tag) => Object.assign(makeNode(tag), { setAttribute() {} }),
+  };
+
+  renderSpotResults(target, [{ name: 'Blue Lagoon', lat: -29.8, lon: 31.0, hint: 'Popular' }], () => {});
+
+  assert.equal(target.hidden, false);
+  assert.match(heroText(target), /Blue Lagoon/);
+  assert.match(heroText(target), /Popular/);
 });
 
 test('without geolocation the location button is left out', () => {

@@ -12,13 +12,16 @@
 <body>
 <header class="topbar">
   <h1 id="spot-name" class="spot-name">Fishing Conditions</h1>
-  <button id="search-toggle" class="search-toggle" type="button"
-          aria-expanded="false" aria-controls="spot-search-form">
-    <span class="visually-hidden">Search for a place</span>
-    <span aria-hidden="true">&#9906;</span>
-  </button>
-  <form id="spot-search-form" class="search" role="search" hidden>
-    <input id="spot-search" type="search" placeholder="Search a place, or tap the map" autocomplete="off"
+  <details id="app-menu" class="app-menu">
+    <summary class="menu-toggle"><span class="visually-hidden">Menu</span><span aria-hidden="true">&#8942;</span></summary>
+    <div class="menu-panel">
+      <button id="reset-app" class="menu-item" type="button">Reset app</button>
+      <p class="menu-note">Removes every saved spot and cached forecast.</p>
+    </div>
+  </details>
+  <form id="spot-search-form" class="search" role="search">
+    <label for="spot-search" class="visually-hidden">Search a beach or town</label>
+    <input id="spot-search" type="search" placeholder="Search a beach or town" autocomplete="off"
            role="combobox" aria-controls="spot-results" aria-expanded="false" aria-autocomplete="list">
     <button type="submit">Find</button>
   </form>
@@ -29,11 +32,11 @@
   <details id="map-details" class="map-details">
     <summary class="map-summary">Map &mdash; tap to pick a spot</summary>
     <div id="map" aria-label="Pick a fishing spot"></div>
-    <section id="preview" class="preview" aria-live="polite" hidden></section>
   </details>
 
   <div class="hero-card">
     <section id="now-bar" class="now-bar" aria-label="Right now"></section>
+    <section id="preview" class="preview" aria-live="polite" hidden></section>
     <p id="status" class="status" role="status"></p>
   </div>
 
@@ -44,14 +47,16 @@
   </div>
 
   <section id="panel-spots" role="tabpanel" aria-labelledby="tab-spots">
-    <section id="feed" class="feed" aria-label="Latest fishing report"></section>
-    <section id="hotspots" class="hotspots" aria-label="Recent hotspots" hidden></section>
-    <section id="videos" class="videos" aria-label="Recent videos" hidden></section>
+    <h2 class="section-heading">My spots</h2>
     <div id="spot-cards" class="spot-cards"></div>
     <section id="compare-section" aria-labelledby="compare-heading" hidden>
       <h2 id="compare-heading">Week at a glance</h2>
       <div id="compare"></div>
     </section>
+    <h2 class="section-heading">This week in KZN</h2>
+    <section id="feed" class="feed" aria-label="Latest fishing report"></section>
+    <section id="hotspots" class="hotspots" aria-label="Recent hotspots" hidden></section>
+    <section id="videos" class="videos" aria-label="Recent videos" hidden></section>
   </section>
 
   <section id="panel-days" role="tabpanel" aria-labelledby="tab-days" hidden>

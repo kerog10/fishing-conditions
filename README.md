@@ -6,8 +6,10 @@ estuary fishing.
 
 No API keys. No signups. No backend.
 
-Tap a point on the map to preview it, then add it to the comparison. Up to 6
-spots are compared as a grid of best-score-per-day; tap any cell to jump to that
+Search a beach or town in the always-visible search bar, or tap the map, to
+preview a place. Focusing the empty search bar offers your location, saved
+spots and popular beaches. Tap "Save this spot" under the forecast to keep it.
+Up to 6 saved spots are compared as a grid of best-score-per-day; tap any cell to jump to that
 spot's detail for that day.
 
 A first visit opens on a choice rather than a forecast for open sea: use your
