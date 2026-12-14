@@ -1,4 +1,5 @@
 import { compass, scoreBand } from './format.js';
+import { renderSky } from './ui-sky.js';
 import {
   actionButton, loadingBlock, skeleton, failureBlock, verdictRow, bestLine, renderDayStrip,
   renderTideTimes, tideWords,
@@ -55,6 +56,7 @@ export function renderPlaceSheet(target, place, {
     const line = conditionsLine(summary);
     if (line) body.appendChild(el('p', 'sheet-conditions', line));
     if (summary.tidePlan?.days.length) body.appendChild(renderTideTimes(summary.tidePlan, now));
+    if (summary.sky) body.appendChild(renderSky(summary.sky));
   }
   target.appendChild(body);
 

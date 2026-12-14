@@ -55,7 +55,12 @@ export function solunarPeriods(date, lat, lon, offsetSeconds = 0) {
     .filter(Boolean)
     .sort((a, b) => a - b);
 
-  return { majors, minors };
+  return {
+    majors,
+    minors,
+    overhead: peak.at ? toAppFrame(peak.at, offsetSeconds) : null,
+    underfoot: trough.at ? toAppFrame(trough.at, offsetSeconds) : null,
+  };
 }
 
 export function moonPhaseFraction(date) {
@@ -75,6 +80,14 @@ export function daysFromNewOrFull(date) {
   const toNew = Math.min(phase, 1 - phase);
   const toFull = Math.abs(phase - 0.5);
   return Math.min(toNew, toFull) * SYNODIC_DAYS;
+}
+
+export function moonTimes(date, lat, lon, offsetSeconds = 0) {
+  const t = SunCalc.getMoonTimes(toInstant(startOfUTCDay(date), offsetSeconds), lat, lon);
+  return {
+    rise: t.rise instanceof Date ? toAppFrame(t.rise, offsetSeconds) : null,
+    set: t.set instanceof Date ? toAppFrame(t.set, offsetSeconds) : null,
+  };
 }
 
 export function sunTimes(date, lat, lon, offsetSeconds = 0) {

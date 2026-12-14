@@ -22,6 +22,12 @@ tomorrow's tide as stretches with both clock times: "Coming in 11:55 to 17:55,
 high 0.6 m". The stretch under way is highlighted and finished ones are
 struck through. Tide words are "coming in" and "going out" everywhere.
 
+Below the tides comes Sun and moon: sunrise, sunset, the moon phase and how
+much of it is lit, and today's bite times from the moon (`js/sky.js`). The
+two strong ones are the moon overhead and underfoot, the two smaller ones
+moonrise and moonset, the same events the score uses. The 7 days screen
+lists these for every day.
+
 While anything loads, the app says so where the answer will appear: grey
 placeholders, a spinner in the search box, a busy location button. A failed
 load shows its message in the card that failed, with a "Try again" button.
@@ -42,7 +48,9 @@ for the reasons behind that slot's score. **Map** is a full screen to tap any
 point on the coast. **Learn** carries the reference
 material: SA size and bag limits for 26 KZN fish, with closed seasons
 flagged when they are on (`js/limits-content.js`, checked 2026-12-14
-against the MLRA regulations), a picture of each fish from Wikimedia Commons
+against the MLRA regulations), Learn is split into four small pages picked from a row of buttons: bag
+limits, bait, reading water, and knots and traces. It shows
+a picture of each fish from Wikimedia Commons
 (`tools/fish-images.mjs` fetches them and their credits), a bait guide for 14 of them with where and
 when to fish and their limit (`js/bait-content.js`), then how to read a beach for rips, gullies and sandbanks, and the knots
 and traces for rock-and-surf and estuary fishing. It is static content - no

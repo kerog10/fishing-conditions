@@ -972,6 +972,45 @@ body.sheet-open { padding-bottom: calc(68px + 340px + env(safe-area-inset-bottom
 .tide-phase.is-past { color: var(--ink-muted); }
 .tide-phase.is-past .tide-range { text-decoration: line-through; text-decoration-color: var(--line-strong); }
 
+.learn-tabs {
+  display: flex; flex-wrap: wrap; gap: var(--space-2);
+  margin: 0 0 var(--space-3); padding: var(--space-1) 0;
+}
+.learn-tab {
+  flex: none; padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line); border-radius: var(--radius-full);
+  background: var(--surface); color: var(--ink);
+  font: inherit; font-size: var(--text-sm); font-weight: 650; cursor: pointer;
+}
+.learn-tab[aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.learn-page[hidden] { display: none; }
+.learn-page > .guide-section:first-child { margin-top: 0; }
+
+.sky { margin-top: var(--space-3); }
+.sky p { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--ink); }
+.sky-strong { font-weight: 650; }
+.sky .sky-bites-title { margin-top: var(--space-2); color: var(--ink-muted); }
+.sky-bites { display: grid; gap: var(--space-1); margin: var(--space-1) 0 0; padding: 0; list-style: none; }
+.sky-bite {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2);
+  font-size: var(--text-sm); color: var(--ink);
+}
+.sky-bite-time { font-weight: 650; font-variant-numeric: tabular-nums; }
+.sky-bite-why { color: var(--ink-muted); }
+.sky-bite-tag {
+  padding: 0 var(--space-2); border-radius: var(--radius-full);
+  background: var(--surface-sunk); border: 1px solid var(--line); font-size: var(--text-sm);
+}
+.sky-bite.is-past { opacity: 0.55; }
+.sky-bite.is-now .sky-bite-time::after { content: ' now'; color: var(--score-good); }
+.sky-week { display: grid; gap: var(--space-3); }
+.sky-day {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface);
+}
+.sky-day p { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--ink); }
+.sky-day.is-strong { border-left: 4px solid var(--score-good); }
+
 .bait { margin-top: var(--space-5); }
 .bait-list { display: grid; gap: var(--space-3); }
 .bait-card {

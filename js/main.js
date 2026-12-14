@@ -19,6 +19,8 @@ import { createSuggester, quickPicks } from './suggest.js';
 import { CONFIG } from './config.js';
 import { createTabs } from './tabs.js';
 import { summariseSpot } from './spot-summary.js';
+import { skyFor, wallNow } from './sky.js';
+import { renderSkyWeek } from './ui-sky.js';
 import { renderSpotsTab } from './ui-spots-tab.js';
 import { loadFeed, currentEntry } from './feed.js';
 import { renderFeedCard } from './ui-feed.js';
@@ -29,6 +31,7 @@ import { attachIntel } from './spot-intel.js';
 import { renderHotspots, hotspotRowId } from './ui-hotspots.js';
 import { LEARN, SECTIONS } from './learn-content.js';
 import { renderLearn } from './ui-learn.js';
+import { renderLearnTabs } from './ui-learn-tabs.js';
 import {
   LIMITS, PROTECTED, GENERAL, LIMITS_CHECKED, LIMITS_SOURCE,
 } from './limits-content.js';
@@ -45,6 +48,7 @@ const els = {
   now: $('now-bar'),
   windows: $('windows'),
   days: $('days'),
+  skyWeek: $('sky-week'),
   daysPlace: $('days-place'),
   spots: $('spots'),
   sheet: $('place-sheet'),
@@ -101,7 +105,11 @@ function shown() {
   return data ? { spot, ...data } : null;
 }
 
-const summaryOf = (hours, now = new Date()) => summariseSpot(hours, findWindows(hours), tideExtremes(hours), now);
+function summaryOf(hours, now, place) {
+  const summary = summariseSpot(hours, findWindows(hours), tideExtremes(hours), now);
+  if (place && hours.length) summary.sky = skyFor(now, place.lat, place.lon, place.offset, now);
+  return summary;
+}
 
 // Geolocation needs a secure context, so over a plain-http LAN address the
 // button is left out rather than offered and then refused.
@@ -165,14 +173,15 @@ function retrySaved(id) {
   if (spot) loadSaved(spot);
 }
 
-function paintHero(now) {
+function paintHero() {
   const spot = state.spots.find((s) => s.id === state.active);
   if (!spot) {
-    renderHero(els.now, null, { now, ...startOptions() });
+    renderHero(els.now, null, { now: wallNow(), ...startOptions() });
     return;
   }
   const data = state.scored.get(spot.id);
-  renderHero(els.now, data ? summaryOf(data.hours, now) : null, {
+  const now = wallNow(data?.offset);
+  renderHero(els.now, data ? summaryOf(data.hours, now, { ...spot, offset: data.offset }) : null, {
     now,
     name: spot.name,
     loading: !data && !state.failed.has(spot.id),
@@ -187,9 +196,10 @@ function paintHero(now) {
   });
 }
 
-function paintDays(now) {
+function paintDays() {
   const view = shown();
   if (!view) {
+    els.skyWeek.replaceChildren();
     els.daysPlace.replaceChildren();
     if (state.preview) {
       els.daysPlace.appendChild(loadingBlock(`Getting the forecast for ${state.preview.name}…`));
@@ -201,12 +211,16 @@ function paintDays(now) {
     return;
   }
 
+  const now = wallNow(view.offset);
   els.daysPlace.textContent = view.spot.name;
   const windows = findWindows(view.hours);
   renderWindows(els.windows, windows, now);
+  const days = summariseDays(view.hours, view.spot.lat, view.spot.lon, view.offset);
+  renderSkyWeek(els.skyWeek,
+    days.map((d) => skyFor(d.date, view.spot.lat, view.spot.lon, view.offset, now)), now);
   renderTable(
     els.days,
-    buildTable(summariseDays(view.hours, view.spot.lat, view.spot.lon, view.offset), now),
+    buildTable(days, now),
     now,
     {
       openKey: state.openDay,
@@ -221,9 +235,8 @@ function paintDays(now) {
 }
 
 function paintDetail() {
-  const now = new Date();
-  paintHero(now);
-  paintDays(now);
+  paintHero();
+  paintDays();
 }
 
 function previewId() {
@@ -274,12 +287,13 @@ function paintSheet() {
     name: p.name,
     loading: !p.hours && !p.error,
     error: p.hours ? '' : p.error,
-    summary: p.hours ? summaryOf(p.hours) : null,
+    summary: p.hours ? summaryOf(p.hours, wallNow(p.offset), p) : null,
     saved: already,
     canSave: !already && !full,
     reason: full ? `You can save up to ${CONFIG.spots.max} spots.` : '',
     shareNote: p.shareNote,
   }, {
+    now: wallNow(p.offset),
     onShare: () => shareOpenPlace(p),
     onClose: closeSheet,
     onSave: savePreview,
@@ -334,28 +348,40 @@ function paintTabs() {
   globalThis.scrollTo?.({ top: 0 });
 }
 
-renderLearn(els.panels.learn, LEARN, SECTIONS);
-// First in Learn: it is the page anglers check most, on the rocks.
-{
-  const box = document.createElement('section');
-  box.className = 'limits';
-  box.setAttribute('aria-label', 'Size and bag limits');
-  els.panels.learn.prepend(box);
-  renderLimits(box, {
-    limits: LIMITS,
-    protectedList: PROTECTED,
-    general: GENERAL,
-    checked: LIMITS_CHECKED,
-    source: LIMITS_SOURCE,
-    images: FISH_IMAGES,
-  });
-
-  const bait = document.createElement('section');
-  bait.className = 'bait';
-  bait.setAttribute('aria-label', 'Bait guide');
-  box.after(bait);
-  renderBait(bait, { baits: BAITS, rules: BAIT_RULES, limits: LIMITS, images: FISH_IMAGES });
-}
+// Limits first: it is the page anglers check most, on the rocks.
+const LEARN_TAB_KEY = 'fc:learnTab';
+renderLearnTabs(els.panels.learn, [
+  {
+    key: 'limits',
+    label: 'Bag limits',
+    render: (box) => renderLimits(box, {
+      limits: LIMITS,
+      protectedList: PROTECTED,
+      general: GENERAL,
+      checked: LIMITS_CHECKED,
+      source: LIMITS_SOURCE,
+      images: FISH_IMAGES,
+    }),
+  },
+  {
+    key: 'bait',
+    label: 'Bait',
+    render: (box) => renderBait(box, {
+      baits: BAITS, rules: BAIT_RULES, limits: LIMITS, images: FISH_IMAGES,
+    }),
+  },
+  ...SECTIONS.map((section) => ({
+    key: section.key,
+    label: section.key === 'knots' ? 'Knots and traces' : 'Reading water',
+    render: (box) => renderLearn(box, LEARN, [section]),
+  })),
+], {
+  initial: localStorage.getItem(LEARN_TAB_KEY),
+  onChange(key) {
+    localStorage.setItem(LEARN_TAB_KEY, key);
+    globalThis.scrollTo?.({ top: 0 });
+  },
+});
 
 for (const name of tabs.names) {
   els.tabButtons[name].addEventListener('click', () => tabs.select(name));
@@ -398,7 +424,7 @@ function paintFeed() {
 function paintSpotCards() {
   // Refreshes state.hotspots, so the intel joined below is current.
   paintFeed();
-  const now = new Date();
+  const now = wallNow();
   const intel = attachIntel(state.spots, state.hotspots);
   const cards = state.spots
     .map((s) => {

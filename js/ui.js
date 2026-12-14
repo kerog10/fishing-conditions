@@ -1,6 +1,7 @@
 import {
   compass, scoreBand, timeRange, dayLabel, relativeAge, hhmm, tideLabel,
 } from './format.js';
+import { renderSky } from './ui-sky.js';
 
 const VERDICTS = {
   excellent: 'Go now.',
@@ -244,6 +245,7 @@ export function renderHero(target, summary, {
   if (summary.days?.length) target.appendChild(renderDayStrip(summary.days, now, { onDay }));
   target.appendChild(metricsGrid(summary));
   if (summary.tidePlan?.days.length) target.appendChild(renderTideTimes(summary.tidePlan, now));
+  if (summary.sky) target.appendChild(renderSky(summary.sky));
 }
 
 export function metricsGrid(summary) {
