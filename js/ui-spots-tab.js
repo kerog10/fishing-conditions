@@ -47,8 +47,23 @@ function pendingCard(spot, status, error, { onRemove, onRetry }) {
   return card;
 }
 
+function shareRow(spot, onShare, note) {
+  const row = el('div', 'spot-actions');
+  const share = el('button', 'spot-share', 'Share');
+  share.type = 'button';
+  share.setAttribute('aria-label', `Share ${spot.name}`);
+  share.addEventListener('click', () => onShare(spot.id));
+  row.appendChild(share);
+  if (note) {
+    const done = el('span', 'spot-share-note', note);
+    done.setAttribute('role', 'status');
+    row.appendChild(done);
+  }
+  return row;
+}
+
 export function renderSpotsTab(target, cards, {
-  onOpen, onRemove, onRetry, start, now = new Date(),
+  onOpen, onRemove, onRetry, onShare, shareNote = null, start, now = new Date(),
 }) {
   target.replaceChildren();
 
@@ -101,6 +116,9 @@ export function renderSpotsTab(target, cards, {
       }));
     }
 
+    if (onShare) {
+      card.appendChild(shareRow(spot, onShare, shareNote?.id === spot.id ? shareNote.text : ''));
+    }
     card.appendChild(removeButton(spot, onRemove));
     target.appendChild(card);
   }

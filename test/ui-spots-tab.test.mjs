@@ -137,6 +137,27 @@ test('the empty state offers the starter beaches when given them', () => {
   assert.deepEqual(picked, ['Warner Beach']);
 });
 
+test('a loaded card offers Share for that spot, and shows its note', () => {
+  const target = makeElement('div');
+  const shared = [];
+
+  renderSpotsTab(target, [card()], {
+    ...handlers, onShare: (id) => shared.push(id), shareNote: { id: 's1', text: 'Link copied. Paste it in a message.' },
+  });
+  const button = flatten(target).find((n) => n.className === 'spot-share');
+  button.listeners.click();
+
+  assert.equal(button.attributes['aria-label'], 'Share Umkomaas');
+  assert.deepEqual(shared, ['s1']);
+  assert.ok(textsOf(target).includes('Link copied. Paste it in a message.'));
+});
+
+test('without onShare there is no Share button', () => {
+  const target = makeElement('div');
+  renderSpotsTab(target, [card()], handlers);
+  assert.equal(flatten(target).some((n) => n.className === 'spot-share'), false);
+});
+
 test('a spot still loading shows a placeholder card, not a dash score', () => {
   const target = makeElement('div');
 

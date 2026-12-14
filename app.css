@@ -875,6 +875,15 @@ body.sheet-open { padding-bottom: calc(68px + 340px + env(safe-area-inset-bottom
   color: var(--accent); font-size: var(--text-sm); font-weight: 620;
 }
 .sheet-link:hover { background: var(--surface-hover); }
+.spot-actions { display: flex; align-items: center; gap: var(--space-3); padding: 0 12px 12px; }
+.spot-share {
+  min-height: 36px; padding: 0 var(--space-3);
+  border: 1px solid var(--line); border-radius: var(--radius-full); background: none;
+  color: var(--accent); font-size: var(--text-sm); font-weight: 620;
+}
+.spot-share:hover { background: var(--surface-hover); }
+.spot-share:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.spot-share-note { font-size: var(--text-sm); color: var(--ink-muted); }
 .sheet-share-note { margin: 0; flex-basis: 100%; font-size: var(--text-sm); color: var(--ink-muted); }
 .sheet-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 

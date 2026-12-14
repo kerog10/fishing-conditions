@@ -79,6 +79,7 @@ const state = {
   videosLoading: true,
   locating: false,
   hotspots: [],
+  spotShareNote: null, // {id, text} under the saved spot card just shared
 };
 
 const marineNote = (hasMarine) => (hasMarine
@@ -233,10 +234,13 @@ function savePreview() {
   if (result.error) return;
   state.spots = result.spots;
   saveSpots(state.spots);
-  if (p.hours) state.scored.set(spot.id, { hours: p.hours, offset: p.offset });
   state.active = spot.id;
   paintSheet();
   paintChips();
+  // Saved before its forecast arrived: load it as a saved spot, or its card
+  // would wait forever.
+  if (p.hours) state.scored.set(spot.id, { hours: p.hours, offset: p.offset });
+  else loadSaved(spot);
   paintSpotCards();
   paintDetail();
 }
@@ -412,9 +416,20 @@ function paintSpotCards() {
     },
     onRemove: removeSpotById,
     onRetry: retrySaved,
+    onShare: shareSavedSpot,
+    shareNote: state.spotShareNote,
     start: startOptions(),
     now,
   });
+}
+
+async function shareSavedSpot(id) {
+  const spot = state.spots.find((s) => s.id === id);
+  if (!spot) return;
+  const url = buildShareUrl(globalThis.location.href, spot);
+  const text = SHARE_NOTES[await sharePlace(url, `${spot.name} fishing forecast`)] ?? '';
+  state.spotShareNote = text ? { id, text } : null;
+  paintSpotCards();
 }
 
 async function clearEverything() {
