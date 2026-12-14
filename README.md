@@ -9,7 +9,10 @@ No API keys. No signups. No backend.
 Search a beach or town in the always-visible search bar, or tap the map, and
 a panel slides up with that place's score, best window and 7-day strip.
 Focusing the empty search bar offers your location, saved spots and popular
-beaches. Tap "Save this spot" in the panel to keep it, up to 6 spots. Every
+beaches. Tap "Save this spot" in the panel to keep it, up to 6 spots. "Share"
+sends a link like `?lat=-30.28716&lon=30.75978&name=Scottburgh` that opens
+the app on that place. A map tap is named after the nearest known beach,
+such as "Near Warner Beach", when one is within 3 km. Every
 saved spot gets a coloured strip of each day's best score; tap a day to jump
 to that spot's detail for that day.
 
@@ -31,7 +34,9 @@ readings against 3-hourly columns, colour-banded by severity, marked where the
 weather models disagree, and scroll-snapped a day at a time. Tap any column
 for the reasons behind that slot's score. **Map** is a full screen to tap any
 point on the coast. **Learn** carries the reference
-material: how to read a beach for rips, gullies and sandbanks, and the knots
+material: SA size and bag limits for 26 KZN fish, with closed seasons
+flagged when they are on (`js/limits-content.js`, checked 2026-12-14
+against the MLRA regulations), then how to read a beach for rips, gullies and sandbanks, and the knots
 and traces for rock-and-surf and estuary fishing. It is static content - no
 forecast, no feed, no network.
 

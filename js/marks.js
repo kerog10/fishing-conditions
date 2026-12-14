@@ -47,6 +47,28 @@ export function matchMarks(gazetteer, term, max = 5) {
     .map((s) => s.place);
 }
 
+function km(aLat, aLon, bLat, bLon) {
+  const r = Math.PI / 180;
+  const dLat = (bLat - aLat) * r;
+  const dLon = (bLon - aLon) * r;
+  const h = Math.sin(dLat / 2) ** 2
+    + Math.cos(aLat * r) * Math.cos(bLat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+}
+
+// A name for a bare map tap: the mark itself when the tap is on it, "Near X"
+// within a short walk, or null so the caller falls back to coordinates.
+export function nameForPoint(gazetteer, lat, lon, { onKm = 0.5, nearKm = 3 } = {}) {
+  let best = null;
+  for (const mark of gazetteer?.marks ?? []) {
+    if (!Number.isFinite(mark.lat) || !Number.isFinite(mark.lon)) continue;
+    const d = km(lat, lon, mark.lat, mark.lon);
+    if (!best || d < best.d) best = { d, name: mark.name };
+  }
+  if (!best || best.d > nearKm) return null;
+  return best.d <= onKm ? best.name : `Near ${best.name}`;
+}
+
 // Local marks first, then the map search, without listing one beach twice.
 export function mergePlaces(local, remote, max = 5) {
   const seen = new Set(local.map((p) => normaliseName(p.name)));

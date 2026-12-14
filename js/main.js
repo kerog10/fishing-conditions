@@ -1,5 +1,6 @@
 import { fetchConditions, geocode } from './api.js';
-import { loadMarks, matchMarks, mergePlaces } from './marks.js';
+import { loadMarks, matchMarks, mergePlaces, nameForPoint } from './marks.js';
+import { buildShareUrl, readSharedPlace, sharePlace } from './share.js';
 import { scoreHours } from './score.js';
 import { findWindows } from './windows.js';
 import { summariseDays, tideExtremes } from './daily.js';
@@ -28,6 +29,10 @@ import { attachIntel } from './spot-intel.js';
 import { renderHotspots, hotspotRowId } from './ui-hotspots.js';
 import { LEARN, SECTIONS } from './learn-content.js';
 import { renderLearn } from './ui-learn.js';
+import {
+  LIMITS, PROTECTED, GENERAL, LIMITS_CHECKED, LIMITS_SOURCE,
+} from './limits-content.js';
+import { renderLimits } from './ui-limits.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -266,7 +271,9 @@ function paintSheet() {
     saved: already,
     canSave: !already && !full,
     reason: full ? `You can save up to ${CONFIG.spots.max} spots.` : '',
+    shareNote: p.shareNote,
   }, {
+    onShare: () => shareOpenPlace(p),
     onClose: closeSheet,
     onSave: savePreview,
     onDay: showDay,
@@ -277,6 +284,19 @@ function paintSheet() {
       els.spotCards.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
   });
+}
+
+const SHARE_NOTES = {
+  copied: 'Link copied. Paste it in a message.',
+  failed: 'Could not share from this browser.',
+};
+
+async function shareOpenPlace(p) {
+  const url = buildShareUrl(globalThis.location.href, p);
+  const result = await sharePlace(url, `${p.name} fishing forecast`);
+  if (state.preview !== p) return;
+  p.shareNote = SHARE_NOTES[result] ?? '';
+  paintSheet();
 }
 
 const tabs = createTabs({
@@ -299,8 +319,8 @@ function paintTabs() {
     els.tabButtons[name].setAttribute('aria-selected', String(selected));
     els.tabButtons[name].tabIndex = selected ? 0 : -1;
   }
-  // The map is a screen of its own, so the score card steps aside for it.
-  els.heroCard.hidden = tabs.current() === 'map';
+  // Map and Learn are screens of their own, so the score card steps aside.
+  els.heroCard.hidden = ['map', 'learn'].includes(tabs.current());
   if (tabs.current() === 'map') map.invalidateSize();
   if (tabs.current() === 'spots') paintSpotCards();
   paintSheet();
@@ -308,6 +328,20 @@ function paintTabs() {
 }
 
 renderLearn(els.panels.learn, LEARN, SECTIONS);
+// First in Learn: it is the page anglers check most, on the rocks.
+{
+  const box = document.createElement('section');
+  box.className = 'limits';
+  box.setAttribute('aria-label', 'Size and bag limits');
+  els.panels.learn.prepend(box);
+  renderLimits(box, {
+    limits: LIMITS,
+    protectedList: PROTECTED,
+    general: GENERAL,
+    checked: LIMITS_CHECKED,
+    source: LIMITS_SOURCE,
+  });
+}
 
 for (const name of tabs.names) {
   els.tabButtons[name].addEventListener('click', () => tabs.select(name));
@@ -463,7 +497,9 @@ async function previewPoint(lat, lon, name = '') {
   state.openDay = null;
   state.openSlot = null;
   const label = name || `${lat.toFixed(3)}, ${lon.toFixed(3)}`;
-  state.preview = { lat, lon, name: label, hours: null, offset: 0, error: '' };
+  state.preview = {
+    lat, lon, name: label, hours: null, offset: 0, error: '', shareNote: '',
+  };
 
   // The sheet only shows on Spots and Map, so a pick made elsewhere moves there.
   if (!['spots', 'map'].includes(tabs.current())) tabs.select('spots');
@@ -512,7 +548,11 @@ async function loadSaved(spot) {
 
 const refreshSavedSpots = () => Promise.all(state.spots.map(loadSaved));
 
-const map = initMap('map', ({ lat, lon }) => previewPoint(lat, lon));
+// A tap is named after the nearest known beach, so it reads "Near Warner
+// Beach" rather than "-30.084, 30.881". Only runs on a tap, after marks exists.
+const map = initMap('map', async ({ lat, lon }) => {
+  previewPoint(lat, lon, nameForPoint(await marks, lat, lon) ?? '');
+});
 
 // Reset lives in the menu, away from everyday controls, because it wipes
 // every saved spot.
@@ -682,12 +722,22 @@ if (state.spots.length) state.active = state.spots[0].id;
 paintChips();
 paintTabs();
 
-if (state.spots.length) {
-  refreshSavedSpots();
-} else if (map.isFirstVisit) {
+// A shared link opens on its place, then leaves the address bar clean so a
+// reload does not reopen it.
+const shared = readSharedPlace(globalThis.location.search);
+if (shared) {
+  globalThis.history?.replaceState(null, '', globalThis.location.pathname);
+  if (tabs.current() !== 'map') tabs.select('spots');
+}
+
+if (state.spots.length) refreshSavedSpots();
+
+if (shared) {
+  goTo(shared.lat, shared.lon, shared.name);
+} else if (!state.spots.length && map.isFirstVisit) {
   // The default view is open sea off Durban, not a spot. Ask instead.
   paintDetail();
-} else {
+} else if (!state.spots.length) {
   previewPoint(map.start.lat, map.start.lon, map.start.name);
 }
 

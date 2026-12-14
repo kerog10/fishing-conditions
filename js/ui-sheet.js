@@ -23,7 +23,7 @@ function conditionsLine(summary) {
 // The panel that slides up when a place is picked from search, the map or a
 // starter beach. place: {name, loading, error, summary, saved, canSave, reason}.
 export function renderPlaceSheet(target, place, {
-  now = new Date(), onClose, onSave, onDay, onRetry, onShowSpots,
+  now = new Date(), onClose, onSave, onDay, onRetry, onShowSpots, onShare,
 } = {}) {
   target.replaceChildren();
   target.hidden = !place;
@@ -66,6 +66,12 @@ export function renderPlaceSheet(target, place, {
     foot.appendChild(actionButton('add-spot', 'Save this spot', onSave));
   } else if (place.reason) {
     foot.appendChild(el('p', 'preview-reason', place.reason));
+  }
+  if (onShare) foot.appendChild(actionButton('sheet-link', 'Share', onShare));
+  if (place.shareNote) {
+    const note = el('p', 'sheet-share-note', place.shareNote);
+    note.setAttribute('role', 'status');
+    foot.appendChild(note);
   }
   target.appendChild(foot);
 }
