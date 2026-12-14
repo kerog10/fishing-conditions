@@ -1,7 +1,8 @@
 // Run by hand: node tools/fish-images.mjs. Pictures and credits come from
 // Wikimedia, and Wikimedia rate-limits, hence the pauses and retries.
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { LIMITS } from '../js/limits-content.js';
+import { RELEASE } from '../js/release-content.js';
 
 const OUT_DIR = new URL('../images/fish/', import.meta.url);
 const OUT_JS = new URL('../js/fish-images.js', import.meta.url);
@@ -49,8 +50,11 @@ async function pictureFor(sci) {
 }
 
 mkdirSync(OUT_DIR, { recursive: true });
-const found = {};
-for (const rule of LIMITS) {
+// Keeps pictures already fetched, so a rerun only asks for new fish.
+const found = existsSync(OUT_JS) ? { ...(await import(OUT_JS)).FISH_IMAGES } : {};
+const FISH = [...LIMITS, ...RELEASE];
+for (const rule of FISH) {
+  if (found[rule.name]) continue;
   try {
     const pic = await pictureFor(rule.sci);
     if (!pic) { console.log(`no picture: ${rule.name} (${rule.sci})`); continue; }
@@ -66,4 +70,4 @@ for (const rule of LIMITS) {
 }
 
 writeFileSync(OUT_JS, `// Written by tools/fish-images.mjs. Pictures from Wikimedia Commons, each\n// under the licence named, credited on the page beside it.\n\nexport const FISH_IMAGES = Object.freeze(${JSON.stringify(found, null, 2)});\n`);
-console.log(`${Object.keys(found).length} of ${LIMITS.length} fish have a picture`);
+console.log(`${Object.keys(found).length} fish have a picture`);

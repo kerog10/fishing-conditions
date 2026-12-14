@@ -151,5 +151,83 @@ export const FISH_IMAGES = Object.freeze({
     "credit": "Bryce Watts-Parker",
     "license": "CC BY 4.0",
     "page": "https://commons.wikimedia.org/wiki/File:Sand_tiger_shark_(Carcharias_taurus).jpg"
+  },
+  "Bronze whaler": {
+    "src": "images/fish/carcharhinus-brachyurus.jpg",
+    "credit": "Robert Nyman",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Bronze_whaler_auckland.jpg"
+  },
+  "Dusky shark": {
+    "src": "images/fish/carcharhinus-obscurus.jpg",
+    "credit": "אליעד מלין",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Carcharhinus_obscurus_Eilat.JPG"
+  },
+  "Scalloped hammerhead": {
+    "src": "images/fish/sphyrna-lewini.jpg",
+    "credit": "Kris-Mikael Krister",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Scalloped_hammerhead_shark_(Sphyrna_lewini)_Costa_Rica_(cropped).jpg"
+  },
+  "Giant guitarfish": {
+    "src": "images/fish/rhynchobatus-djiddensis.jpg",
+    "credit": "Peter Giger",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Rhynchobatus_djiddensis_durban.jpg"
+  },
+  "Lesser guitarfish": {
+    "src": "images/fish/acroteriobatus-annulatus.jpg",
+    "credit": "Amada44",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Rhinobatos_annulatus_2494.jpg"
+  },
+  "Blue stingray": {
+    "src": "images/fish/dasyatis-chrysonota.jpg",
+    "credit": "Biodiversity Heritage Library. The fishes of Great Britain and Ireland /. Edinburgh :Williams and Norgate,1880-1884",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Dasyatis_chrysonota_1.jpg"
+  },
+  "Honeycomb stingray": {
+    "src": "images/fish/himantura-uarnak.jpg",
+    "credit": "User:Steven Walling",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Honeycomb_stingray_at_the_California_Academy_of_Sciences.jpg"
+  },
+  "Spotted eagle ray": {
+    "src": "images/fish/aetobatus-ocellatus.jpg",
+    "credit": "Ahmed Abdul Rahman",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Aetobatus_ocellatus_Maldives.jpg"
+  },
+  "Bull ray": {
+    "src": "images/fish/aetomylaeus-bovinus.jpg",
+    "credit": "CIUDAD DE LAS ARTES Y LAS CIENCIAS VALENCIA from Valencia, España",
+    "license": "CC BY 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Pteromylaeus_bovinus_valencia.jpg"
+  },
+  "Blackspotted electric ray": {
+    "src": "images/fish/torpedo-fuscomaculata.jpg",
+    "credit": "Matthias Kleine (Mkleine)",
+    "license": "CC BY-SA 3.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Torpedo_fuscomaculata2.jpg"
+  },
+  "Evileye blaasop": {
+    "src": "images/fish/amblyrhynchotes-honckenii.jpg",
+    "credit": "Andy Mabbett",
+    "license": "CC BY-SA 4.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Amblyrhynchotes_honckenii_in_Two_Oceans_Aquarium,_Cape_Town_-_2018-07-19_-_Andy_Mabbett_-_04_(cropped).jpg"
+  },
+  "White sea catfish": {
+    "src": "images/fish/galeichthys-feliceps.jpg",
+    "credit": "Frederick Hermanus Van der Bank, University of Johannesburg",
+    "license": "Copyrighted free use",
+    "page": "https://commons.wikimedia.org/wiki/File:Galeichthys_feliceps.JPG"
+  },
+  "Moray eel": {
+    "src": "images/fish/gymnothorax-favagineus.jpg",
+    "credit": "jon hanson from london, UK",
+    "license": "CC BY-SA 2.0",
+    "page": "https://commons.wikimedia.org/wiki/File:Gymnothorax_favagineus_2.jpg"
   }
 });

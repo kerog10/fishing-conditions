@@ -96,11 +96,11 @@ export function renderLimits(target, {
   target.appendChild(rules);
 
   const credited = limits.filter((r) => images[r.name]);
-  if (credited.length) target.appendChild(credits(credited, images));
+  if (credited.length) target.appendChild(pictureCredits(credited, images));
 }
 
 // The licences on these pictures ask for the author to be named.
-function credits(rules, images) {
+export function pictureCredits(rules, images) {
   const box = el('details', 'limits-credits');
   box.appendChild(el('summary', null, 'Picture credits'));
   const list = el('ul');

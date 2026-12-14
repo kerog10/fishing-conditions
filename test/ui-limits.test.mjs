@@ -43,7 +43,7 @@ function render(now = new Date('2026-12-14T09:00:00'), images = {}) {
 test('rows with a picture show it, named for the fish, and credit it', () => {
   const target = render(undefined, FISH_IMAGES);
   const pics = byClass(target, 'limit-pic').filter((n) => n.tagName === 'img');
-  assert.equal(pics.length, Object.keys(FISH_IMAGES).length);
+  assert.equal(pics.length, content.LIMITS.filter((r) => FISH_IMAGES[r.name]).length);
   assert.ok(pics.some((p) => p.alt === 'Shad' && p.src === FISH_IMAGES.Shad.src));
   assert.ok(pics.every((p) => p.loading === 'lazy'));
   assert.equal(byClass(target, 'is-empty').length, content.LIMITS.length - pics.length);
@@ -53,8 +53,10 @@ test('rows with a picture show it, named for the fish, and credit it', () => {
 
 test('every picture names a real fish and a file that exists', async () => {
   const { existsSync } = await import('node:fs');
+  const { RELEASE } = await import('../js/release-content.js');
+  const all = [...content.LIMITS, ...RELEASE];
   for (const [name, image] of Object.entries(FISH_IMAGES)) {
-    assert.ok(content.LIMITS.some((r) => r.name === name), name);
+    assert.ok(all.some((r) => r.name === name), name);
     assert.ok(existsSync(new URL(`../${image.src}`, import.meta.url)), image.src);
     assert.ok(image.credit && image.license && image.page.startsWith('https://'), name);
   }

@@ -32,6 +32,8 @@ import { renderHotspots, hotspotRowId } from './ui-hotspots.js';
 import { LEARN, SECTIONS } from './learn-content.js';
 import { renderLearn } from './ui-learn.js';
 import { renderLearnTabs } from './ui-learn-tabs.js';
+import { RELEASE, RELEASE_GROUPS, RELEASE_TIPS } from './release-content.js';
+import { renderRelease } from './ui-release.js';
 import {
   LIMITS, PROTECTED, GENERAL, LIMITS_CHECKED, LIMITS_SOURCE,
 } from './limits-content.js';
@@ -368,6 +370,13 @@ renderLearnTabs(els.panels.learn, [
     label: 'Bait',
     render: (box) => renderBait(box, {
       baits: BAITS, rules: BAIT_RULES, limits: LIMITS, images: FISH_IMAGES,
+    }),
+  },
+  {
+    key: 'release',
+    label: 'Sharks and rays',
+    render: (box) => renderRelease(box, {
+      fish: RELEASE, groups: RELEASE_GROUPS, tips: RELEASE_TIPS, images: FISH_IMAGES,
     }),
   },
   ...SECTIONS.map((section) => ({
