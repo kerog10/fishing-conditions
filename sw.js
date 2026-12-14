@@ -1,4 +1,4 @@
-const CACHE = 'fishing-conditions-v12';
+const CACHE = 'fishing-conditions-v13';
 
 // How long to wait for the network before falling back to the cached copy.
 // Long enough to ride out a slow beach connection, short enough that a dead
@@ -41,6 +41,8 @@ const SHELL = [
   './js/ui-learn-tabs.js',
   './js/release-content.js',
   './js/ui-release.js',
+  './js/catches.js',
+  './js/ui-catches.js',
   './js/ui-bait.js',
   './js/ui-chips.js',
   './js/ui-spots-tab.js',

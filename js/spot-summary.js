@@ -7,7 +7,7 @@
 // information.
 const SLACK_M = 0.03;
 
-const nearestIndex = (hours, now) => {
+export const nearestIndex = (hours, now) => {
   let best = -1;
   let gap = Infinity;
   hours.forEach((h, i) => {
@@ -17,7 +17,7 @@ const nearestIndex = (hours, now) => {
   return best;
 };
 
-function tideState(hours, i) {
+export function tideState(hours, i) {
   const here = hours[i]?.seaLevel;
   if (!Number.isFinite(here)) return null;
 

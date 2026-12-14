@@ -22,6 +22,14 @@ tomorrow's tide as stretches with both clock times: "Coming in 11:55 to 17:55,
 high 0.6 m". The stretch under way is highlighted and finished ones are
 struck through. Tide words are "coming in" and "going out" everywhere.
 
+The Catches screen is a catch log. "Log a catch" takes the fish, the spot,
+the time, an optional length and note, and whether it was kept. The app adds
+the tide, wind, swell, moon and light at that time from the spot's forecast
+(`js/catches.js`). After three catches it names any pattern that covers at
+least half of them, such as "3 of 4 came on a tide coming in". The log lives
+in this browser under `catch-log:v1`, outside the `fc:` keys, so Reset app
+keeps it.
+
 Below the tides comes Sun and moon: sunrise, sunset, the moon phase and how
 much of it is lit, and today's bite times from the moon (`js/sky.js`). The
 two strong ones are the moon overhead and underfoot, the two smaller ones

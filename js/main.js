@@ -19,7 +19,11 @@ import { createSuggester, quickPicks } from './suggest.js';
 import { CONFIG } from './config.js';
 import { createTabs } from './tabs.js';
 import { summariseSpot } from './spot-summary.js';
-import { skyFor, wallNow } from './sky.js';
+import { skyFor, wallNow, SA_OFFSET_SECONDS } from './sky.js';
+import {
+  loadCatches, saveCatches, addCatch, removeCatch, conditionsAt, insights, makeCatchId,
+} from './catches.js';
+import { renderCatches } from './ui-catches.js';
 import { renderSkyWeek } from './ui-sky.js';
 import { renderSpotsTab } from './ui-spots-tab.js';
 import { loadFeed, currentEntry } from './feed.js';
@@ -64,10 +68,12 @@ const els = {
   videos: $('videos'),
   hotspots: $('hotspots'),
   panels: {
-    spots: $('panel-spots'), days: $('panel-days'), map: $('panel-map'), learn: $('panel-learn'),
+    spots: $('panel-spots'), days: $('panel-days'), map: $('panel-map'),
+    catches: $('panel-catches'), learn: $('panel-learn'),
   },
   tabButtons: {
-    spots: $('tab-spots'), days: $('tab-days'), map: $('tab-map'), learn: $('tab-learn'),
+    spots: $('tab-spots'), days: $('tab-days'), map: $('tab-map'),
+    catches: $('tab-catches'), learn: $('tab-learn'),
   },
 };
 
@@ -323,7 +329,7 @@ async function shareOpenPlace(p) {
 }
 
 const tabs = createTabs({
-  names: ['spots', 'days', 'map', 'learn'],
+  names: ['spots', 'days', 'map', 'catches', 'learn'],
   onChange: () => paintTabs(),
 });
 
@@ -342,12 +348,94 @@ function paintTabs() {
     els.tabButtons[name].setAttribute('aria-selected', String(selected));
     els.tabButtons[name].tabIndex = selected ? 0 : -1;
   }
-  // Map and Learn are screens of their own, so the score card steps aside.
-  els.heroCard.hidden = ['map', 'learn'].includes(tabs.current());
+  // Map, Catches and Learn are screens of their own, so the score card steps aside.
+  els.heroCard.hidden = ['map', 'catches', 'learn'].includes(tabs.current());
   if (tabs.current() === 'map') map.invalidateSize();
+  if (tabs.current() === 'catches') paintCatches();
   if (tabs.current() === 'spots') paintSpotCards();
   paintSheet();
   globalThis.scrollTo?.({ top: 0 });
+}
+
+// --- Catch log ----------------------------------------------------------------
+
+const catchLog = { list: loadCatches(), formOpen: false, savedNote: '' };
+
+// Suggestions for the Fish box. "Kob, shore and estuary" is a rule, not a fish.
+const CATCH_SPECIES = [...new Set([
+  ...BAITS.map((b) => b.fish),
+  ...LIMITS.map((r) => r.name.split(',')[0]),
+  ...RELEASE.map((r) => r.name),
+])].sort();
+
+function catchSpots() {
+  const list = [...state.spots];
+  const p = state.preview;
+  if (p && !list.some((s) => s.id === previewId())) list.push({ ...makeSpot(p.lat, p.lon, p.name) });
+  return list;
+}
+
+function paintCatches() {
+  const now = wallNow();
+  const built = renderCatches(els.panels.catches, {
+    catches: catchLog.list,
+    patterns: insights(catchLog.list),
+    species: CATCH_SPECIES,
+    spots: catchSpots(),
+    defaultSpotId: state.preview ? previewId() : state.active,
+    nowValue: now.toISOString().slice(0, 16),
+    now,
+    formOpen: catchLog.formOpen,
+    savedNote: catchLog.savedNote,
+    onOpenForm() {
+      catchLog.formOpen = true;
+      catchLog.savedNote = '';
+      paintCatches();
+    },
+    onCancel() {
+      catchLog.formOpen = false;
+      paintCatches();
+    },
+    onSave(form) {
+      const spot = catchSpots().find((s) => s.id === form.spotId) ?? null;
+      const data = spot && (state.scored.get(spot.id)
+        ?? (spot.id === previewId() && state.preview?.hours ? state.preview : null));
+      const conditions = conditionsAt({
+        time: new Date(`${form.time}:00Z`),
+        hours: data?.hours ?? [],
+        lat: spot?.lat,
+        lon: spot?.lon,
+        offset: data?.offset ?? SA_OFFSET_SECONDS,
+      });
+      const entry = {
+        id: makeCatchId(),
+        species: form.species,
+        time: form.time,
+        sizeCm: form.sizeCm,
+        kept: form.kept,
+        note: form.note,
+        spot: spot ? { name: spot.name, lat: spot.lat, lon: spot.lon } : null,
+        conditions,
+      };
+      catchLog.list = addCatch(catchLog.list, entry);
+      const ok = saveCatches(catchLog.list);
+      catchLog.formOpen = false;
+      catchLog.savedNote = ok
+        ? `Saved your ${form.species}.`
+        : 'Saved for now, but this phone would not store it. It may be lost on reload.';
+      paintCatches();
+    },
+    onRemove(id) {
+      const entry = catchLog.list.find((c) => c.id === id);
+      // eslint-disable-next-line no-alert
+      if (!entry || !globalThis.confirm(`Delete this ${entry.species}?`)) return;
+      catchLog.list = removeCatch(catchLog.list, id);
+      saveCatches(catchLog.list);
+      catchLog.savedNote = '';
+      paintCatches();
+    },
+  });
+  built?.focus();
 }
 
 // Limits first: it is the page anglers check most, on the rocks.
@@ -675,7 +763,7 @@ function choose(r) {
   if (r.spotId) {
     els.search.value = '';
     selectSpot(r.spotId);
-    if (tabs.current() === 'map' || tabs.current() === 'learn') tabs.select('spots');
+    if (['map', 'catches', 'learn'].includes(tabs.current())) tabs.select('spots');
     return;
   }
   const name = [r.name, r.admin, r.country].filter(Boolean).join(', ');
