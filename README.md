@@ -10,6 +10,11 @@ Tap a point on the map to preview it, then add it to the comparison. Up to 6
 spots are compared as a grid of best-score-per-day; tap any cell to jump to that
 spot's detail for that day.
 
+A first visit opens on a choice rather than a forecast for open sea: use your
+location, or pick one of four starter beaches (`CONFIG.starters`, with
+coordinates copied from the gazetteer). Under the score, the hero card gives
+the plain answer: "Best: Tomorrow 05:00–08:00, pushing tide."
+
 Three tabs: **Spots** ranks every saved spot by its current score, with tide
 state, wind and the next good window on each card, plus a week-at-a-glance
 grid. It also carries the human intelligence — the latest KZN fishing report,

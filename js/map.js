@@ -4,9 +4,9 @@
 const DEFAULT_VIEW = { lat: -29.85, lon: 31.05, zoom: 9 }; // Durban
 const LAST_SPOT_KEY = 'fc:last-spot';
 
-function saveLastSpot(lat, lon, zoom) {
+function saveLastSpot(lat, lon, zoom, name) {
   try {
-    localStorage.setItem(LAST_SPOT_KEY, JSON.stringify({ lat, lon, zoom }));
+    localStorage.setItem(LAST_SPOT_KEY, JSON.stringify({ lat, lon, zoom, name }));
   } catch {
     // Storage disabled; the map simply starts at the default next time.
   }
@@ -17,7 +17,8 @@ function loadLastSpot() {
     const raw = localStorage.getItem(LAST_SPOT_KEY);
     if (!raw) return null;
     const v = JSON.parse(raw);
-    return Number.isFinite(v?.lat) && Number.isFinite(v?.lon) ? v : null;
+    if (!Number.isFinite(v?.lat) || !Number.isFinite(v?.lon)) return null;
+    return { ...v, name: typeof v.name === 'string' ? v.name : '' };
   } catch {
     return null;
   }
@@ -46,6 +47,9 @@ export function initMap(elementId, onPick) {
 
   return {
     start,
+    // True for a first visit: nothing has been picked yet, so there is no
+    // place worth previewing on launch.
+    isFirstVisit: start === DEFAULT_VIEW,
     // Leaflet measures zero inside a closed <details>, so the map must be told
     // to re-measure when the disclosure opens. rAF rather than a bare call:
     // the toggle event fires before the browser has laid the element out. A
@@ -62,6 +66,12 @@ export function initMap(elementId, onPick) {
     moveTo(lat, lon, zoom = 12) {
       map.setView([lat, lon], zoom);
       pick(lat, lon);
+    },
+    // A tap saves bare coordinates; a search or starter beach then names them,
+    // so the next launch shows "Scottburgh" rather than "-30.287, 30.760".
+    nameLastSpot(lat, lon, name) {
+      const last = loadLastSpot();
+      if (last && last.lat === lat && last.lon === lon) saveLastSpot(lat, lon, last.zoom, name);
     },
     setPreview(lat, lon) {
       previewMarker.setLatLng([lat, lon]);

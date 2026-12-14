@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { CONFIG } from '../js/config.js';
 
 test('bite weights sum to 100', () => {
@@ -74,5 +75,16 @@ test('every agreement tolerance and score input names a requested parameter', ()
   }
   for (const key of CONFIG.models.scoreInputs) {
     assert.ok(CONFIG.models.tolerance[key], `score input ${key} has no tolerance`);
+  }
+});
+
+test('every starter beach uses its hand-supplied gazetteer coordinates', () => {
+  const { marks } = JSON.parse(readFileSync(new URL('../data/gazetteer.json', import.meta.url), 'utf8'));
+  assert.ok(CONFIG.starters.length > 0);
+  for (const s of CONFIG.starters) {
+    const mark = marks.find((m) => m.name === s.name);
+    assert.ok(mark, `${s.name} is not in the gazetteer`);
+    assert.equal(s.lat, mark.lat, `${s.name} latitude`);
+    assert.equal(s.lon, mark.lon, `${s.name} longitude`);
   }
 });

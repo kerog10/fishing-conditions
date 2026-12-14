@@ -37,10 +37,29 @@ function tideState(hours, i) {
   return delta > 0 ? 'rising' : 'falling';
 }
 
+// A turn inside the window wins over the overall direction: fishing the top
+// or bottom of the tide is the thing anglers plan around.
+export function windowTide(window, tides, hours = window.hours ?? []) {
+  const turn = tides.find((t) => t.time >= window.start && t.time < window.end);
+  if (turn) return turn.type === 'high' ? 'over high tide' : 'over low tide';
+
+  // From the hour before the start, so a one-hour window still has a direction.
+  const from = window.start.getTime() - 3600000;
+  const levels = hours
+    .filter((h) => h.time >= from && h.time < window.end)
+    .map((h) => h.seaLevel)
+    .filter(Number.isFinite);
+  if (levels.length < 2) return null;
+  const delta = levels[levels.length - 1] - levels[0];
+  if (Math.abs(delta) < SLACK_M) return 'slack tide';
+  return delta > 0 ? 'pushing tide' : 'dropping tide';
+}
+
 export function summariseSpot(hours, windows, tides, now = new Date()) {
   const i = nearestIndex(hours, now);
   const hour = i >= 0 ? hours[i] : null;
 
+  // findWindows ranks best first, so the first one not yet over is the best.
   const upcoming = windows.find((w) => w.end > now) ?? null;
   const nextTurn = tides.find((t) => t.time > now) ?? null;
 
@@ -61,6 +80,9 @@ export function summariseSpot(hours, windows, tides, now = new Date()) {
     },
     nextWindow: upcoming
       ? { start: upcoming.start, end: upcoming.end, score: upcoming.peakFinal }
+      : null,
+    best: upcoming
+      ? { start: upcoming.start, end: upcoming.end, tide: windowTide(upcoming, tides, hours) }
       : null,
   };
 }

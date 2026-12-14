@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { setStatus, renderHero, renderWindows } from '../js/ui.js';
+import { setStatus, renderHero, renderWindows, bestLine } from '../js/ui.js';
 
 function makeStatusElement() {
   const classes = new Set();
@@ -189,4 +189,79 @@ test('no windows renders a message rather than an empty panel', () => {
   renderWindows(target, [], new Date('2026-09-07T09:00:00Z'));
 
   assert.match(heroText(target), /No windows above the threshold/);
+});
+
+// --- the plain answer and the first-run offer -------------------------------
+
+test('the best line reads as one plain sentence', () => {
+  const line = bestLine({
+    start: new Date('2026-09-08T05:00:00Z'),
+    end: new Date('2026-09-08T08:00:00Z'),
+    tide: 'pushing tide',
+  }, new Date('2026-09-07T09:00:00Z'));
+
+  assert.equal(line, 'Best: Tomorrow 05:00–08:00, pushing tide.');
+});
+
+test('a best window already under way reads as now', () => {
+  const line = bestLine({
+    start: new Date('2026-09-07T08:00:00Z'),
+    end: new Date('2026-09-07T11:00:00Z'),
+    tide: null,
+  }, new Date('2026-09-07T09:00:00Z'));
+
+  assert.equal(line, 'Best: now until 11:00.');
+});
+
+test('no best window says so rather than staying silent', () => {
+  assert.match(bestLine(null), /No good window in the next 7 days/);
+});
+
+test('the hero gives the plain answer under the score', () => {
+  installDom();
+  const target = makeNode();
+
+  renderHero(target, {
+    ...SUMMARY,
+    best: { start: new Date('2026-09-08T05:00:00Z'), end: new Date('2026-09-08T08:00:00Z'), tide: 'pushing tide' },
+  }, { now: new Date('2026-09-07T09:00:00Z') });
+
+  assert.match(heroText(target), /Best: Tomorrow 05:00–08:00, pushing tide\./);
+});
+
+const findAllByTag = (node, tag) => [
+  ...(node.tagName === tag ? [node] : []),
+  ...node.children.flatMap((c) => findAllByTag(c, tag)),
+];
+
+test('a first visit is offered its location and starter beaches', () => {
+  installDom();
+  const target = makeNode();
+  let located = 0;
+  const picked = [];
+
+  renderHero(target, null, {
+    starters: [{ name: 'Blue Lagoon', lat: -29.8, lon: 31.0 }, { name: 'Scottburgh', lat: -30.3, lon: 30.8 }],
+    onLocate: () => { located += 1; },
+    onStarter: (s) => picked.push(s.name),
+    onPickSpot: () => {},
+  });
+
+  const buttons = findAllByTag(target, 'BUTTON');
+  const byText = (t) => buttons.find((b) => b.textContent === t);
+  byText('Use my location').listeners.click();
+  byText('Scottburgh').listeners.click();
+
+  assert.equal(located, 1);
+  assert.deepEqual(picked, ['Scottburgh']);
+  assert.ok(byText('Open the map'), 'the map stays on offer');
+});
+
+test('without geolocation the location button is left out', () => {
+  installDom();
+  const target = makeNode();
+
+  renderHero(target, null, { starters: [], onPickSpot: () => {} });
+
+  assert.doesNotMatch(heroText(target), /Use my location/);
 });

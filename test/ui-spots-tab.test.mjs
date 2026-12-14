@@ -101,3 +101,18 @@ test('an empty card list still renders the empty state', () => {
 
   assert.ok(textsOf(target).some((t) => /No spots saved/.test(t)));
 });
+
+test('the empty state offers the starter beaches when given them', () => {
+  const target = makeElement('div');
+  const picked = [];
+
+  renderSpotsTab(target, [], {
+    ...handlers,
+    start: { starters: [{ name: 'Warner Beach', lat: -30.08, lon: 30.87 }], onStarter: (s) => picked.push(s.name) },
+  });
+
+  const beach = flatten(target).find((n) => n.textContent === 'Warner Beach');
+  assert.ok(beach, 'starter beach missing');
+  beach.listeners.click();
+  assert.deepEqual(picked, ['Warner Beach']);
+});

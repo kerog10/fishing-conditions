@@ -56,24 +56,55 @@ function metric(label, value) {
   return cell;
 }
 
-function emptyHero(onPickSpot) {
-  const empty = el('div', 'hero-empty');
-  empty.appendChild(el('p', 'hero-empty-text', 'Pick a spot to see conditions.'));
-  const button = el('button', 'hero-empty-action', 'Open the map');
+function actionButton(className, label, onClick) {
+  const button = el('button', className, label);
   button.type = 'button';
-  if (onPickSpot) button.addEventListener('click', onPickSpot);
-  empty.appendChild(button);
+  if (onClick) button.addEventListener('click', onClick);
+  return button;
+}
+
+// The first-run choices: where you are, or a known beach. Shared by the hero
+// and the empty Spots tab so a new angler meets the same offer in both.
+export function renderGetStarted(target, { starters = [], onLocate, onStarter, onPickSpot } = {}) {
+  const actions = el('div', 'start-actions');
+  if (onLocate) actions.appendChild(actionButton('hero-empty-action', 'Use my location', onLocate));
+  if (onPickSpot) actions.appendChild(actionButton('start-secondary', 'Open the map', onPickSpot));
+  target.appendChild(actions);
+
+  if (!starters.length || !onStarter) return;
+  target.appendChild(el('p', 'start-label', 'Or try a popular beach:'));
+  const list = el('div', 'start-beaches');
+  for (const s of starters) {
+    list.appendChild(actionButton('start-beach', s.name, () => onStarter(s)));
+  }
+  target.appendChild(list);
+}
+
+function emptyHero(options) {
+  const empty = el('div', 'hero-empty');
+  empty.appendChild(el('p', 'hero-empty-text', 'Pick a spot to see when to fish it.'));
+  renderGetStarted(empty, options);
   return empty;
+}
+
+// The one sentence a casual angler came for, e.g. "Best: Tomorrow 05:00–08:00,
+// pushing tide." Window times are wall-clock stamped as UTC, like hhmm expects.
+export function bestLine(best, now = new Date()) {
+  if (!best) return 'No good window in the next 7 days.';
+  const when = best.start <= now
+    ? `now until ${hhmm(best.end)}`
+    : `${dayLabel(best.start, now)} ${timeRange(best.start, best.end)}`;
+  return `Best: ${when}${best.tide ? `, ${best.tide}` : ''}.`;
 }
 
 // The answer the app exists to give, rendered large. Everything here comes
 // from summariseSpot; there is deliberately no second computation path.
-export function renderHero(target, summary, { onPickSpot, now = new Date() } = {}) {
+export function renderHero(target, summary, { now = new Date(), ...start } = {}) {
   target.replaceChildren();
   target.classList.remove(...BANDS);
 
   if (!summary || summary.score === null || summary.score === undefined) {
-    target.appendChild(emptyHero(onPickSpot));
+    target.appendChild(emptyHero(start));
     return;
   }
 
@@ -83,14 +114,8 @@ export function renderHero(target, summary, { onPickSpot, now = new Date() } = {
   const verdict = el('div', 'hero-verdict');
   verdict.appendChild(el('span', 'hero-score', String(summary.score)));
   verdict.appendChild(el('span', 'hero-word', VERDICTS[band]));
-  if (summary.nextWindow) {
-    verdict.appendChild(el(
-      'span',
-      'hero-when',
-      `${dayLabel(summary.nextWindow.start, now)} ${timeRange(summary.nextWindow.start, summary.nextWindow.end)}`,
-    ));
-  }
   target.appendChild(verdict);
+  target.appendChild(el('p', 'hero-answer', bestLine(summary.best, now)));
 
   const grid = el('div', 'hero-metrics');
   grid.appendChild(metric(

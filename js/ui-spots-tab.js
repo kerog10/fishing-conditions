@@ -1,4 +1,5 @@
 import { scoreBand, compass, hhmm, timeRange, tideLabel } from './format.js';
+import { renderGetStarted } from './ui.js';
 
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -17,11 +18,12 @@ function tideLine(tide) {
   return bits.join(' · ');
 }
 
-export function renderSpotsTab(target, cards, { onOpen, onRemove, onClearAll }) {
+export function renderSpotsTab(target, cards, { onOpen, onRemove, onClearAll, start }) {
   target.replaceChildren();
 
   if (!cards.length) {
-    target.appendChild(el('p', 'empty', 'No spots saved yet. Tap the map or search for a place, then add it to compare.'));
+    target.appendChild(el('p', 'empty', 'No spots saved yet. Preview a place, then add it to compare.'));
+    if (start) renderGetStarted(target, start);
     return;
   }
 

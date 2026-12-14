@@ -167,6 +167,15 @@ export const CONFIG = {
     storageKey: 'fc:spots',
   },
 
+  // Offered to a first-time visitor with nothing saved. Coordinates are copied
+  // from data/gazetteer.json, which is hand-supplied; a test keeps them equal.
+  starters: [
+    { name: 'Blue Lagoon', lat: -29.81365, lon: 31.04041 },
+    { name: 'Virginia Beach', lat: -29.77069, lon: 31.05975 },
+    { name: 'Warner Beach', lat: -30.08452, lon: 30.86834 },
+    { name: 'Scottburgh', lat: -30.28716, lon: 30.75978 },
+  ],
+
   daily: {
     slotHours: 3, // columns per day in the detail grid: 24 / 3 = 8
   },

@@ -134,3 +134,58 @@ test('an empty hour series still yields a swell shape', () => {
 
   assert.deepEqual(card.swell, { height: null, period: null });
 });
+
+// --- the best window and its tide -----------------------------------------
+
+const W = (startHour, endHour, levels, meanFinal = 70) => ({
+  start: new Date(Date.UTC(2026, 7, 19, startHour)),
+  end: new Date(Date.UTC(2026, 7, 19, endHour)),
+  meanFinal,
+  peakFinal: meanFinal,
+  hours: levels.map((seaLevel, i) => H(startHour + i, { seaLevel })),
+});
+
+test('the best window is the top-ranked one not yet over', () => {
+  const over = W(6, 9, [1, 1.2, 1.4], 90);
+  const next = W(14, 17, [1, 1.2, 1.4], 75);
+
+  const card = summariseSpot([H(10)], [over, next], [], NOW);
+
+  assert.equal(card.best.start.getTime(), next.start.getTime());
+});
+
+test('no window left means no best window', () => {
+  assert.equal(summariseSpot([H(10)], [], [], NOW).best, null);
+});
+
+// The scored series the window was cut from, so the tide reads off real hours.
+const withWindow = (w) => summariseSpot([H(10), ...w.hours], [w], [], NOW);
+
+test('a window on a rising tide is fished on a pushing tide', () => {
+  assert.equal(withWindow(W(14, 17, [0.6, 1.0, 1.4])).best.tide, 'pushing tide');
+});
+
+test('a window on a falling tide is fished on a dropping tide', () => {
+  assert.equal(withWindow(W(14, 17, [1.4, 1.0, 0.6])).best.tide, 'dropping tide');
+});
+
+test('a one-hour window takes its direction from the hour before it', () => {
+  const w = W(14, 15, [1.4]);
+
+  const card = summariseSpot([H(13, { seaLevel: 1.0 }), ...w.hours], [w], [], NOW);
+
+  assert.equal(card.best.tide, 'pushing tide');
+});
+
+test('a tide turn inside the window names the turn, not the direction', () => {
+  const tides = [{ type: 'high', time: new Date(Date.UTC(2026, 7, 19, 15, 30)), height: 1.8 }];
+  const w = W(14, 17, [1.4, 1.8, 1.4]);
+
+  const card = summariseSpot([H(10), ...w.hours], [w], tides, NOW);
+
+  assert.equal(card.best.tide, 'over high tide');
+});
+
+test('a window with no tide data has no tide phrase', () => {
+  assert.equal(withWindow(W(14, 17, [null, null, null])).best.tide, null);
+});

@@ -91,23 +91,50 @@ function nearestIndex(hours, now = Date.now()) {
   return best;
 }
 
+// Geolocation needs a secure context, so over a plain-http LAN address the
+// button is left out rather than offered and then refused.
+const canLocate = Boolean(globalThis.isSecureContext && navigator.geolocation);
+
+function goTo(lat, lon, name) {
+  // Open, so the preview's Add button is in view.
+  els.mapDetails.open = true;
+  // moveTo fires onPick with bare coordinates; this call wins with the name.
+  map.moveTo(lat, lon);
+  previewPoint(lat, lon, name);
+}
+
+function locate() {
+  setStatus(els.status, 'Finding your location…', false, true);
+  navigator.geolocation.getCurrentPosition(
+    (pos) => goTo(pos.coords.latitude, pos.coords.longitude, 'My location'),
+    (err) => setStatus(els.status, err.code === err.PERMISSION_DENIED
+      ? 'Location is blocked. Pick a beach or tap the map instead.'
+      : 'Could not find your location. Pick a beach or tap the map instead.', true),
+    { timeout: 10000, maximumAge: 600000 },
+  );
+}
+
+const startOptions = () => ({
+  starters: CONFIG.starters,
+  onStarter: (s) => goTo(s.lat, s.lon, s.name),
+  onLocate: canLocate ? locate : undefined,
+  onPickSpot: () => { els.mapDetails.open = true; },
+});
+
 function paintDetail() {
   const view = shown();
   const now = new Date();
 
-  // No spot yet: the hero says so and offers the map, rather than leaving
+  // No spot yet: the hero says so and offers a way in, rather than leaving
   // whatever the last spot rendered sitting there.
   if (!view) {
-    renderHero(els.now, null, { now, onPickSpot: () => { els.mapDetails.open = true; } });
+    renderHero(els.now, null, { now, ...startOptions() });
     return;
   }
 
   els.spotName.textContent = view.spot.name;
   const windows = findWindows(view.hours);
-  renderHero(els.now, summariseSpot(view.hours, windows, tideExtremes(view.hours), now), {
-    now,
-    onPickSpot: () => { els.mapDetails.open = true; },
-  });
+  renderHero(els.now, summariseSpot(view.hours, windows, tideExtremes(view.hours), now), { now });
   renderWindows(els.windows, windows, now);
   renderTable(
     els.days,
@@ -240,6 +267,7 @@ function paintSpotCards() {
     },
     onRemove: removeSpotById,
     onClearAll: clearEverything,
+    start: startOptions(),
   });
 }
 
@@ -355,6 +383,7 @@ let pending = 0;
 
 async function previewPoint(lat, lon, name = '') {
   const token = ++pending;
+  if (name) map.nameLastSpot(lat, lon, name);
   state.active = null;
   state.openDay = null;
   state.openSlot = null;
@@ -528,8 +557,11 @@ if (state.spots.length) {
   state.active = state.spots[0].id;
   paintChips();
   refreshSavedSpots();
+} else if (map.isFirstVisit) {
+  // The default view is open sea off Durban, not a spot. Ask instead.
+  paintDetail();
 } else {
-  previewPoint(map.start.lat, map.start.lon);
+  previewPoint(map.start.lat, map.start.lon, map.start.name);
 }
 
 // Additive context, so it is deliberately not awaited: the forecast paints
