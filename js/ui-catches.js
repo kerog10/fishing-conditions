@@ -23,7 +23,9 @@ function field(labelText, input, id) {
   return wrap;
 }
 
-function form({ species, spots, defaultSpotId, nowValue, onSave, onCancel }) {
+function form({
+  species, spots, places, defaultSpotId, nowValue, onSave, onCancel, onLocate,
+}) {
   const box = el('form', 'catch-form');
   box.noValidate = true;
 
@@ -43,17 +45,48 @@ function form({ species, spots, defaultSpotId, nowValue, onSave, onCancel }) {
   box.appendChild(field('Fish', fish, 'catch-fish'));
   box.appendChild(options);
 
-  const where = el('select', 'catch-input');
-  for (const s of spots) {
-    const o = el('option', null, s.name);
-    o.value = s.id;
-    if (s.id === defaultSpotId) o.selected = true;
-    where.appendChild(o);
+  // A text box, not a list: type any place, pick a saved spot or a beach,
+  // or fill it from where you are standing.
+  const where = el('input', 'catch-input');
+  where.type = 'text';
+  where.autocomplete = 'off';
+  where.placeholder = 'Type a place, e.g. Warner Beach';
+  where.setAttribute('list', 'catch-places');
+  where.value = spots.find((s) => s.id === defaultSpotId)?.name ?? '';
+  const placeList = el('datalist');
+  placeList.id = 'catch-places';
+  for (const name of [...new Set([...spots.map((s) => s.name), ...places])]) {
+    const o = el('option');
+    o.value = name;
+    placeList.appendChild(o);
   }
-  const other = el('option', null, 'Somewhere else');
-  other.value = '';
-  where.appendChild(other);
-  box.appendChild(field('Where', where, 'catch-where'));
+  const whereField = field('Where', where, 'catch-where');
+  let located = null;
+  where.addEventListener('input', () => { located = null; });
+  if (onLocate) {
+    const here = el('button', 'catch-locate', 'Use my location');
+    here.type = 'button';
+    const note = el('p', 'catch-locate-note');
+    note.setAttribute('role', 'status');
+    here.addEventListener('click', async () => {
+      here.disabled = true;
+      here.textContent = 'Finding you…';
+      note.textContent = '';
+      const found = await onLocate();
+      here.disabled = false;
+      here.textContent = 'Use my location';
+      if (found) {
+        where.value = found.name;
+        located = found;
+      } else {
+        note.textContent = 'Could not find your location. Type the place instead.';
+      }
+    });
+    whereField.appendChild(here);
+    whereField.appendChild(note);
+  }
+  box.appendChild(whereField);
+  box.appendChild(placeList);
 
   const when = el('input', 'catch-input');
   when.type = 'datetime-local';
@@ -121,9 +154,12 @@ function form({ species, spots, defaultSpotId, nowValue, onSave, onCancel }) {
       return;
     }
     const keptRadio = [...kept.querySelectorAll('input')].find((r) => r.checked);
+    save.disabled = true;
+    save.textContent = 'Saving…';
     onSave({
       species: name,
-      spotId: where.value || null,
+      place: where.value.trim(),
+      located,
       time: when.value,
       sizeCm: length,
       kept: keptRadio?.value === 'kept',
@@ -167,9 +203,40 @@ function row(entry, now, onRemove) {
   return item;
 }
 
+function backupBox(count, onExport, onImport) {
+  const box = el('section', 'catch-backup');
+  box.appendChild(el('h3', 'tide-times-title', 'Backup'));
+  box.appendChild(el('p', 'catch-empty',
+    'Your log lives on this phone only. Save a backup file now and then, and load it on a new phone.'));
+  const actions = el('div', 'catch-actions');
+  if (onExport) {
+    const save = el('button', 'catch-cancel catch-export', 'Save a backup file');
+    save.type = 'button';
+    save.disabled = count === 0;
+    save.addEventListener('click', onExport);
+    actions.appendChild(save);
+  }
+  if (onImport) {
+    const label = el('label', 'catch-cancel catch-import', 'Load a backup');
+    const input = el('input', 'visually-hidden');
+    input.type = 'file';
+    input.accept = '.json,application/json';
+    input.id = 'catch-import';
+    input.addEventListener('change', () => {
+      const file = input.files?.[0];
+      if (file) onImport(file);
+    });
+    label.appendChild(input);
+    actions.appendChild(label);
+  }
+  box.appendChild(actions);
+  return box;
+}
+
 export function renderCatches(target, {
-  catches, patterns, species, spots, defaultSpotId, nowValue, now,
-  formOpen = false, savedNote = '', onOpenForm, onSave, onCancel, onRemove,
+  catches, patterns, species, spots, places = [], defaultSpotId, nowValue, now,
+  formOpen = false, savedNote = '', onOpenForm, onSave, onCancel, onRemove, onLocate,
+  onExport, onImport,
 }) {
   target.replaceChildren();
   target.appendChild(el('h2', 'guide-section', 'My catches'));
@@ -178,7 +245,9 @@ export function renderCatches(target, {
 
   let built = null;
   if (formOpen) {
-    built = form({ species, spots, defaultSpotId, nowValue, onSave, onCancel });
+    built = form({
+      species, spots, places, defaultSpotId, nowValue, onSave, onCancel, onLocate,
+    });
     target.appendChild(built.box);
   } else {
     const open = el('button', 'catch-open', '+ Log a catch');
@@ -212,5 +281,6 @@ export function renderCatches(target, {
     for (const entry of catches) list.appendChild(row(entry, now, onRemove));
     target.appendChild(list);
   }
+  if (onExport || onImport) target.appendChild(backupBox(catches.length, onExport, onImport));
   return built;
 }

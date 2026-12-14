@@ -22,6 +22,7 @@ import { summariseSpot } from './spot-summary.js';
 import { skyFor, wallNow, SA_OFFSET_SECONDS } from './sky.js';
 import {
   loadCatches, saveCatches, addCatch, removeCatch, conditionsAt, insights, makeCatchId,
+  backupText, readBackup, mergeCatches,
 } from './catches.js';
 import { renderCatches } from './ui-catches.js';
 import { renderSkyWeek } from './ui-sky.js';
@@ -359,7 +360,7 @@ function paintTabs() {
 
 // --- Catch log ----------------------------------------------------------------
 
-const catchLog = { list: loadCatches(), formOpen: false, savedNote: '' };
+const catchLog = { list: loadCatches(), formOpen: false, savedNote: '', places: [] };
 
 // Suggestions for the Fish box. "Kob, shore and estuary" is a rule, not a fish.
 const CATCH_SPECIES = [...new Set([
@@ -375,6 +376,82 @@ function catchSpots() {
   return list;
 }
 
+const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+
+// Saving a catch must not hang on a slow network: past this, it saves
+// with what it has.
+const within = (ms, promise) => Promise.race([
+  promise,
+  new Promise((resolve) => { setTimeout(() => resolve(null), ms); }),
+]);
+
+// Turns what was typed into a place with a position, when it can: a saved
+// spot, your location, a known beach, or a map search that names the place.
+async function resolvePlace(text, located) {
+  if (!text) return null;
+  if (located && sameName(located.name, text)) return located;
+  const spot = catchSpots().find((s) => sameName(s.name, text));
+  if (spot) return spot;
+  const mark = matchMarks(await marks, text, 1)[0];
+  if (mark && sameName(mark.name, text)) return { name: text, lat: mark.lat, lon: mark.lon };
+  try {
+    const hit = ((await within(4000, searchPlaces(text))) ?? [])[0];
+    if (hit && hit.name.toLowerCase().startsWith(text.toLowerCase())) {
+      return { name: text, lat: hit.lat, lon: hit.lon };
+    }
+  } catch { /* offline: the name is still worth keeping */ }
+  return { name: text };
+}
+
+// The forecast hours for a place, from memory, the cache or the network.
+async function hoursFor(place) {
+  if (!Number.isFinite(place?.lat)) return null;
+  const id = makeSpot(place.lat, place.lon).id;
+  const known = state.scored.get(id) ?? (id === previewId() && state.preview?.hours ? state.preview : null);
+  if (known) return known;
+  const { payload } = await loadSpotData(place.lat, place.lon);
+  return payload ? score(payload, place.lat, place.lon) : null;
+}
+
+function locateForCatch() {
+  if (!canLocate) return null;
+  return () => new Promise((resolve) => {
+    navigator.geolocation.getCurrentPosition(async (pos) => {
+      const { latitude: lat, longitude: lon } = pos.coords;
+      resolve({ lat, lon, name: nameForPoint(await marks, lat, lon) ?? 'My location' });
+    }, () => resolve(null), { timeout: 15000, maximumAge: 60000 });
+  });
+}
+
+function downloadBackup() {
+  const now = wallNow();
+  const blob = new Blob([backupText(catchLog.list, new Date())], { type: 'application/json' });
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = `catch-log-${now.toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  catchLog.savedNote = `Backup saved with ${catchLog.list.length} ${catchLog.list.length === 1 ? 'catch' : 'catches'}. Keep the file somewhere safe.`;
+  paintCatches();
+}
+
+async function loadBackup(file) {
+  try {
+    const incoming = readBackup(await file.text());
+    const { list, added } = mergeCatches(catchLog.list, incoming);
+    catchLog.list = list;
+    saveCatches(list);
+    catchLog.savedNote = added
+      ? `Added ${added} ${added === 1 ? 'catch' : 'catches'} from the backup.`
+      : 'Nothing new in that backup. You already have those catches.';
+  } catch (err) {
+    catchLog.savedNote = err.message;
+  }
+  paintCatches();
+}
+
 function paintCatches() {
   const now = wallNow();
   const built = renderCatches(els.panels.catches, {
@@ -382,11 +459,15 @@ function paintCatches() {
     patterns: insights(catchLog.list),
     species: CATCH_SPECIES,
     spots: catchSpots(),
+    places: catchLog.places,
     defaultSpotId: state.preview ? previewId() : state.active,
     nowValue: now.toISOString().slice(0, 16),
     now,
     formOpen: catchLog.formOpen,
     savedNote: catchLog.savedNote,
+    onLocate: locateForCatch(),
+    onExport: downloadBackup,
+    onImport: loadBackup,
     onOpenForm() {
       catchLog.formOpen = true;
       catchLog.savedNote = '';
@@ -396,15 +477,14 @@ function paintCatches() {
       catchLog.formOpen = false;
       paintCatches();
     },
-    onSave(form) {
-      const spot = catchSpots().find((s) => s.id === form.spotId) ?? null;
-      const data = spot && (state.scored.get(spot.id)
-        ?? (spot.id === previewId() && state.preview?.hours ? state.preview : null));
+    async onSave(form) {
+      const place = await resolvePlace(form.place, form.located);
+      const data = await within(8000, hoursFor(place).catch(() => null));
       const conditions = conditionsAt({
         time: new Date(`${form.time}:00Z`),
         hours: data?.hours ?? [],
-        lat: spot?.lat,
-        lon: spot?.lon,
+        lat: place?.lat,
+        lon: place?.lon,
         offset: data?.offset ?? SA_OFFSET_SECONDS,
       });
       const entry = {
@@ -414,7 +494,7 @@ function paintCatches() {
         sizeCm: form.sizeCm,
         kept: form.kept,
         note: form.note,
-        spot: spot ? { name: spot.name, lat: spot.lat, lon: spot.lon } : null,
+        spot: place ? { name: place.name, lat: place.lat ?? null, lon: place.lon ?? null } : null,
         conditions,
       };
       catchLog.list = addCatch(catchLog.list, entry);
@@ -723,6 +803,10 @@ let activeIndex = -1;
 let quickPicksShown = false;
 
 const marks = loadMarks();
+// Beach names for the catch form's Where box.
+marks.then((gz) => {
+  catchLog.places = (gz?.marks ?? []).map((m) => m.name).sort();
+});
 
 // Known marks first, then OpenStreetMap. A failed map search still shows any
 // marks that matched; with none, the failure is reported as before.

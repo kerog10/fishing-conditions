@@ -83,3 +83,39 @@ test('no entry still renders no card', () => {
   assert.equal(target.hidden, true);
   assert.equal(target.children.length, 0);
 });
+
+const flatten = (node) => [node, ...node.children.flatMap(flatten)];
+const textsOf = (node) => flatten(node).map((n) => n.textContent).filter(Boolean);
+
+test('the weekly summary shows fish and places per part and coast', () => {
+  const target = makeElement('section');
+  renderFeedCard(target, {
+    ...baseEntry(),
+    summary: {
+      sections: [
+        { key: 'surf', title: 'Rock and surf', coasts: [
+          { key: 'north', title: 'North Coast', species: ['Garrick', 'Shad'], places: ['Ballito'] },
+          { key: null, title: '', species: ['Kob'], places: [] },
+          { key: 'south', title: 'South Coast', species: [], places: ['Scottburgh'] },
+        ] },
+        { key: 'offshore', title: 'Offshore', coasts: [] },
+      ],
+    },
+  });
+  const texts = textsOf(target);
+  assert.ok(texts.includes('This week at a glance'));
+  assert.ok(texts.includes('Rock and surf'));
+  assert.ok(texts.includes('Garrick, Shad at Ballito'));
+  assert.ok(texts.includes('Across KZN'));
+  assert.ok(texts.includes('Reports from Scottburgh'));
+  assert.equal(texts.includes('Offshore'), false, 'an empty part is left out');
+});
+
+test('a missing or broken summary leaves the card as it was', () => {
+  for (const summary of [undefined, null, {}, { sections: 'x' }, { sections: [{ coasts: [{ species: [5] }] }] }]) {
+    const target = makeElement('section');
+    renderFeedCard(target, { ...baseEntry(), summary });
+    assert.equal(textsOf(target).includes('This week at a glance'), false, JSON.stringify(summary));
+    assert.equal(target.hidden, false);
+  }
+});

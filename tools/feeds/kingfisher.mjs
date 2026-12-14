@@ -6,7 +6,9 @@
 // body outside the fields REST renders -- so the text has to come from the
 // post page HTML.
 
-import { splitRegions } from './places.mjs';
+import {
+  splitRegions, findSpecies, findMarks, findRegion,
+} from './places.mjs';
 
 // The reports are Kingfisher's copyright. The stored excerpt is a pointer to
 // their page, never a substitute for it.
@@ -86,6 +88,84 @@ function longEnough(source) {
   return wordsOf(source).length >= MIN_EXCERPT_WORDS;
 }
 
+// Weekly summary: the fish and places named in each bold-headed part of the
+// report. Facts only, never Kingfisher's sentences.
+const SECTIONS = [
+  { key: 'overview', title: 'Overview', test: /(?!)/ },
+  { key: 'surf', title: 'Rock and surf', test: /^rock\s*(?:and|&)\s*surf\b/i },
+  { key: 'offshore', title: 'Offshore', test: /^(?:offshore|deep sea)\b/i },
+  { key: 'estuary', title: 'Estuaries', test: /^estuar(?:y|ies)\b/i },
+  { key: 'freshwater', title: 'Freshwater', test: /^(?:freshwater|bass|fly fishing)\b/i },
+  { key: 'ahead', title: 'Coming up', test: /^looking ahead\b/i },
+];
+const COASTS = [
+  { key: 'north', title: 'North Coast', test: /^north coast\b/i },
+  { key: 'central', title: 'Central', test: /^(?:central coast|durban)\b/i },
+  { key: 'south', title: 'South Coast', test: /^south coast\b/i },
+];
+const SHOP_TEXT = /the kingfisher|hunter street|\bshop\b|in-store/i;
+// Where the article stops and the shop's page furniture begins.
+const ARTICLE_ENDS = /your cart is|go to the kingfisher|please send any info|if you continue to use this site/i;
+
+function articleHtml(html) {
+  const match = html.match(ENTRY_CONTENT_CLASS);
+  if (!match) return '';
+  const rest = html.slice(html.indexOf('>', match.index) + 1);
+  const stop = rest.search(ARTICLE_ENDS);
+  return stop >= 0 ? rest.slice(0, stop) : rest.slice(0, 120000);
+}
+
+// Bold headings become markers; everything else becomes plain text.
+function headedParts(html, gz) {
+  const marked = articleHtml(html).replace(/<(strong|b|h[2-4])\b[^>]*>([\s\S]*?)<\/\1>/gi, (whole, _tag, inner) => {
+    const label = text(inner).replace(/[:.]\s*$/, '');
+    const section = SECTIONS.find((s) => s.test.test(label));
+    const coast = COASTS.find((c) => c.test.test(label));
+    if (section) return `\u0001S:${section.key}\u0001`;
+    if (coast) return `\u0001C:${coast.key}\u0001`;
+    return whole;
+  });
+  const parts = [];
+  // Text before the first heading is the report's overview.
+  let section = 'overview';
+  let coast = null;
+  for (const piece of marked.split('\u0001')) {
+    if (piece.startsWith('S:')) { section = piece.slice(2); coast = null; continue; }
+    if (piece.startsWith('C:')) { coast = piece.slice(2); continue; }
+    // Newer reports name the coast inside each paragraph, not in a heading.
+    for (const para of piece.split(/<br\s*\/?>\s*(?:&nbsp;|\s)*<br\s*\/?>|<\/p>/i)) {
+      const body = text(para);
+      // The shop's own address and opening times are not fishing news.
+      if (body && !SHOP_TEXT.test(body)) parts.push({ section, coast: coast ?? findRegion(gz, body), body });
+    }
+  }
+  return parts;
+}
+
+export function summarise(gz, html) {
+  if (!gz) return null;
+  const parts = headedParts(html, gz);
+  if (!parts.length) return null;
+
+  const sections = [];
+  for (const def of SECTIONS) {
+    const own = parts.filter((p) => p.section === def.key);
+    if (!own.length) continue;
+    const coasts = [];
+    for (const coastDef of [{ key: null, title: '' }, ...COASTS]) {
+      const body = own.filter((p) => p.coast === coastDef.key).map((p) => p.body).join(' ');
+      if (!body) continue;
+      const species = findSpecies(gz, body);
+      const places = findMarks(gz, { body }).map((m) => m.name);
+      if (species.length || places.length) {
+        coasts.push({ key: coastDef.key, title: coastDef.title, species, places });
+      }
+    }
+    if (coasts.length) sections.push({ key: def.key, title: def.title, coasts });
+  }
+  return sections.length ? { sections } : null;
+}
+
 export function parseEntry(post, html, gz = null) {
   const body = bodyText(html);
   const source = longEnough(body) ? body : metaText(html);
@@ -110,6 +190,7 @@ export function parseEntry(post, html, gz = null) {
     // Facts extracted from the body, not more of it. The 50-word excerpt
     // above remains the only Kingfisher prose this file ever stores.
     regions: splitRegions(gz, body),
+    summary: summarise(gz, html),
   };
 }
 
@@ -163,7 +244,7 @@ export function consume(results, existing, ctx = {}) {
     // only on the page -- the stored excerpt is 50 words by copyright rule --
     // so it has to be fetched again. One-off per post, then stable.
     const unstamped = new Set(
-      existing.filter((e) => !e.regions).map((e) => e.id),
+      existing.filter((e) => !e.regions || e.summary === undefined).map((e) => e.id),
     );
     const wanted = gz
       ? list.body.filter((p) => !existing.some((e) => e.id === p.id) || unstamped.has(p.id))

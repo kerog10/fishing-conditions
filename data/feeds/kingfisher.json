@@ -1,7 +1,7 @@
 {
   "source": "kingfisher",
   "url": "https://www.kingfisher.co.za/",
-  "builtAt": "2026-12-11T18:14:00.527Z",
+  "builtAt": "2026-12-14T12:29:22.085Z",
   "entries": [
     {
       "id": 34627,
@@ -20,10 +20,141 @@
             "Grunter",
             "Kingfish",
             "Kob",
+            "Raggie",
             "Shad",
+            "Stingray",
             "Stumpnose"
           ]
         }
+      },
+      "summary": {
+        "sections": [
+          {
+            "key": "overview",
+            "title": "Overview",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Dorado",
+                  "Shad"
+                ],
+                "places": []
+              }
+            ]
+          },
+          {
+            "key": "surf",
+            "title": "Rock and surf",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Blacktail",
+                  "Grunter",
+                  "Kob",
+                  "Raggie",
+                  "Shad",
+                  "Stingray"
+                ],
+                "places": []
+              },
+              {
+                "key": "north",
+                "title": "North Coast",
+                "species": [
+                  "Garrick",
+                  "Grunter",
+                  "Kob",
+                  "Raggie",
+                  "Shad",
+                  "Stingray",
+                  "Stumpnose"
+                ],
+                "places": [
+                  "St Lucia",
+                  "Tugela Mouth",
+                  "Ballito",
+                  "Umhlanga",
+                  "Beachwood",
+                  "Blue Lagoon"
+                ]
+              },
+              {
+                "key": "central",
+                "title": "Central",
+                "species": [
+                  "Grunter",
+                  "Kingfish"
+                ],
+                "places": []
+              },
+              {
+                "key": "south",
+                "title": "South Coast",
+                "species": [
+                  "Shad"
+                ],
+                "places": []
+              }
+            ]
+          },
+          {
+            "key": "offshore",
+            "title": "Offshore",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Dorado"
+                ],
+                "places": []
+              },
+              {
+                "key": "north",
+                "title": "North Coast",
+                "species": [
+                  "Couta",
+                  "Dorado",
+                  "Tuna",
+                  "Wahoo"
+                ],
+                "places": [
+                  "St Lucia",
+                  "Ballito"
+                ]
+              },
+              {
+                "key": "central",
+                "title": "Central",
+                "species": [
+                  "Dorado",
+                  "Snoek",
+                  "Tuna"
+                ],
+                "places": []
+              },
+              {
+                "key": "south",
+                "title": "South Coast",
+                "species": [
+                  "Couta",
+                  "Dorado",
+                  "Grunter",
+                  "Kob",
+                  "Rockcod",
+                  "Shad",
+                  "Tuna",
+                  "Wahoo"
+                ],
+                "places": []
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -36,6 +167,98 @@
         "south": {
           "species": []
         }
+      },
+      "summary": {
+        "sections": [
+          {
+            "key": "overview",
+            "title": "Overview",
+            "coasts": [
+              {
+                "key": "south",
+                "title": "South Coast",
+                "species": [
+                  "Raggie",
+                  "Shad"
+                ],
+                "places": []
+              }
+            ]
+          },
+          {
+            "key": "surf",
+            "title": "Rock and surf",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Bronze Bream",
+                  "Carp",
+                  "Grunter",
+                  "Kingfish",
+                  "Kob",
+                  "Musselcracker",
+                  "Raggie",
+                  "Rockcod",
+                  "Shad",
+                  "Stumpnose"
+                ],
+                "places": []
+              },
+              {
+                "key": "south",
+                "title": "South Coast",
+                "species": [
+                  "Raggie",
+                  "Stingray"
+                ],
+                "places": []
+              }
+            ]
+          },
+          {
+            "key": "offshore",
+            "title": "Offshore",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Couta",
+                  "Dorado",
+                  "Musselcracker",
+                  "Sardine",
+                  "Tuna",
+                  "Wahoo"
+                ],
+                "places": []
+              },
+              {
+                "key": "north",
+                "title": "North Coast",
+                "species": [],
+                "places": [
+                  "Ballito"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "freshwater",
+            "title": "Freshwater",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Carp"
+                ],
+                "places": []
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -49,6 +272,7 @@
           "species": [
             "Bronze Bream",
             "Couta",
+            "Dorado",
             "Grunter",
             "Kingfish",
             "Kob",
@@ -57,10 +281,127 @@
             "Sardine",
             "Shad",
             "Snoek",
+            "Stingray",
             "Stumpnose",
-            "Tuna"
+            "Tuna",
+            "Wahoo"
           ]
         }
+      },
+      "summary": {
+        "sections": [
+          {
+            "key": "overview",
+            "title": "Overview",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Kob",
+                  "Tuna"
+                ],
+                "places": []
+              }
+            ]
+          },
+          {
+            "key": "surf",
+            "title": "Rock and surf",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Couta",
+                  "Kingfish",
+                  "Kob",
+                  "Snoek",
+                  "Stingray",
+                  "Tuna"
+                ],
+                "places": []
+              },
+              {
+                "key": "central",
+                "title": "Central",
+                "species": [
+                  "Grunter",
+                  "Kingfish",
+                  "Kob",
+                  "Shad",
+                  "Stumpnose"
+                ],
+                "places": []
+              },
+              {
+                "key": "south",
+                "title": "South Coast",
+                "species": [
+                  "Bronze Bream",
+                  "Grunter",
+                  "Kingfish",
+                  "Kob",
+                  "Musselcracker",
+                  "Rockcod"
+                ],
+                "places": []
+              }
+            ]
+          },
+          {
+            "key": "offshore",
+            "title": "Offshore",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Dorado",
+                  "Sardine",
+                  "Tuna",
+                  "Wahoo"
+                ],
+                "places": []
+              },
+              {
+                "key": "north",
+                "title": "North Coast",
+                "species": [
+                  "Musselcracker"
+                ],
+                "places": [
+                  "Ballito"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "freshwater",
+            "title": "Freshwater",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Barbel",
+                  "Carp",
+                  "Largemouth Bass",
+                  "Tilapia"
+                ],
+                "places": []
+              },
+              {
+                "key": "central",
+                "title": "Central",
+                "species": [],
+                "places": [
+                  "Umgeni Mouth"
+                ]
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -69,7 +410,86 @@
       "title": "KZN Fishing Report (19 November 2026)",
       "link": "https://www.kingfisher.co.za/kzn-fishing-report-19-november-2026/",
       "excerpt": "CLEAR SKIES, CLEAN WATER AND PLENTY OF OPPORTUNITY AHEAD After weeks of unpredictable weather and scattered rain, the East Coast is finally settling into a much more favourable pattern, with clear skies, calmer conditions and plenty of optimism among anglers heading into the week ahead. Rock and Surf: While the…",
-      "regions": {}
+      "regions": {},
+      "summary": {
+        "sections": [
+          {
+            "key": "surf",
+            "title": "Rock and surf",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Bronze Bream",
+                  "Garrick",
+                  "Grunter",
+                  "Kingfish",
+                  "Kob",
+                  "Musselcracker",
+                  "Natal Stumpnose",
+                  "Raggie",
+                  "Stingray",
+                  "Stumpnose"
+                ],
+                "places": []
+              },
+              {
+                "key": "central",
+                "title": "Central",
+                "species": [
+                  "Garrick",
+                  "Kob"
+                ],
+                "places": []
+              }
+            ]
+          },
+          {
+            "key": "offshore",
+            "title": "Offshore",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Dorado",
+                  "Musselcracker",
+                  "Sardine",
+                  "Tuna",
+                  "Wahoo"
+                ],
+                "places": []
+              },
+              {
+                "key": "north",
+                "title": "North Coast",
+                "species": [
+                  "Dorado"
+                ],
+                "places": [
+                  "Ballito",
+                  "Glen Ashley"
+                ]
+              }
+            ]
+          },
+          {
+            "key": "freshwater",
+            "title": "Freshwater",
+            "coasts": [
+              {
+                "key": "south",
+                "title": "South Coast",
+                "species": [],
+                "places": [
+                  "Umkomaas"
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": 33079,
@@ -77,7 +497,92 @@
       "title": "KZN Fishing Report (12 November 2026)",
       "link": "https://www.kingfisher.co.za/kzn-fishing-report-12-november-2026/",
       "excerpt": "RAIN PRESSES PAUSE ON KZN ACTION, BUT THE BEST IS STILL TO COME After weeks of red-hot fishing along the KZN coastline, Mother Nature finally decided to take centre stage. Heavy rainfall, dirty water and limited weather windows kept many anglers off the beaches this past week, resulting in fewer…",
-      "regions": {}
+      "regions": {},
+      "summary": {
+        "sections": [
+          {
+            "key": "overview",
+            "title": "Overview",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Bronze Bream",
+                  "Garrick",
+                  "Kob",
+                  "Musselcracker",
+                  "Raggie",
+                  "Shad",
+                  "Stingray",
+                  "Stumpnose"
+                ],
+                "places": []
+              },
+              {
+                "key": "central",
+                "title": "Central",
+                "species": [
+                  "Garrick",
+                  "Grunter",
+                  "Kingfish",
+                  "Kob"
+                ],
+                "places": []
+              }
+            ]
+          },
+          {
+            "key": "offshore",
+            "title": "Offshore",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Couta",
+                  "Dorado",
+                  "Tuna"
+                ],
+                "places": []
+              },
+              {
+                "key": "central",
+                "title": "Central",
+                "species": [
+                  "Dorado"
+                ],
+                "places": []
+              }
+            ]
+          },
+          {
+            "key": "freshwater",
+            "title": "Freshwater",
+            "coasts": [
+              {
+                "key": null,
+                "title": "",
+                "species": [
+                  "Barbel",
+                  "Carp",
+                  "Largemouth Bass",
+                  "Tilapia"
+                ],
+                "places": []
+              },
+              {
+                "key": "central",
+                "title": "Central",
+                "species": [],
+                "places": [
+                  "Umgeni Mouth"
+                ]
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "id": 32158,

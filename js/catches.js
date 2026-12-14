@@ -124,6 +124,41 @@ export function insights(catches) {
   return lines;
 }
 
+// --- Backup file -------------------------------------------------------------
+
+const BACKUP_KIND = 'fishing-conditions catch log';
+
+export function backupText(list, now = new Date()) {
+  return JSON.stringify({ kind: BACKUP_KIND, version: 1, saved: now.toISOString(), catches: list }, null, 1);
+}
+
+const validCatch = (c) => c && typeof c === 'object'
+  && typeof c.id === 'string' && typeof c.species === 'string' && c.species.trim()
+  && typeof c.time === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(c.time);
+
+// Throws a message fit to show when the file is not a backup from this app.
+export function readBackup(text) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error('That file is not a catch log backup.');
+  }
+  if (data?.kind !== BACKUP_KIND || !Array.isArray(data.catches)) {
+    throw new Error('That file is not a catch log backup.');
+  }
+  return data.catches.filter(validCatch);
+}
+
+// Loading the same backup twice adds nothing.
+export function mergeCatches(existing, incoming) {
+  const known = new Set(existing.map((c) => c.id));
+  const fresh = incoming.filter((c) => !known.has(c.id));
+  let list = existing;
+  for (const c of fresh) list = addCatch(list, c);
+  return { list, added: fresh.length };
+}
+
 export function makeCatchId(now = Date.now(), random = Math.random) {
   return `${now.toString(36)}-${Math.floor(random() * 1e6).toString(36)}`;
 }

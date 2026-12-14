@@ -129,8 +129,21 @@
     { "name": "Kingfish", "aliases": [] },
     { "name": "Queenfish", "aliases": [] },
     { "name": "Pompano", "aliases": ["Wave Garrick"] },
-    { "name": "Sandshark", "aliases": [] },
+    { "name": "Sandshark", "aliases": ["Sand shark", "Sandsharks", "Guitarfish"] },
     { "name": "Barbel", "aliases": [] },
-    { "name": "Cave Bass", "aliases": [] }
+    { "name": "Cave Bass", "aliases": [] },
+    { "name": "Dorado", "aliases": ["Dorade", "Mahi-mahi"] },
+    { "name": "Wahoo", "aliases": [] },
+    { "name": "Raggie", "aliases": ["Raggies", "Ragged-tooth", "Ragged tooth"] },
+    { "name": "Bronze Whaler", "aliases": ["Bronzies"] },
+    { "name": "Stingray", "aliases": ["Stingrays", "Rays"] },
+    { "name": "Rock Salmon", "aliases": ["Mangrove Jack", "River Snapper"] },
+    { "name": "Spotted Grunter", "aliases": [] },
+    { "name": "Natal Stumpnose", "aliases": [] },
+    { "name": "River Bream", "aliases": ["Perch"] },
+    { "name": "Zebra", "aliases": ["Wildeperd"] },
+    { "name": "Largemouth Bass", "aliases": ["Bass fishing", "Black bass"] },
+    { "name": "Carp", "aliases": [] },
+    { "name": "Tilapia", "aliases": ["Kurper"] }
   ]
 }

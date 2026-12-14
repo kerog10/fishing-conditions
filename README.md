@@ -28,7 +28,14 @@ the tide, wind, swell, moon and light at that time from the spot's forecast
 (`js/catches.js`). After three catches it names any pattern that covers at
 least half of them, such as "3 of 4 came on a tide coming in". The log lives
 in this browser under `catch-log:v1`, outside the `fc:` keys, so Reset app
-keeps it.
+keeps it. Where takes any typed place, a known beach or your location.
+"Save a backup file" downloads the log as JSON, and "Load a backup" adds
+back only the catches that are missing.
+
+The Kingfisher card also shows "This week at a glance": for each part of
+the weekly report and each coast, the fish and places it names. The feed
+builder extracts these facts (`summarise` in `tools/feeds/kingfisher.mjs`);
+no report sentences are stored.
 
 Below the tides comes Sun and moon: sunrise, sunset, the moon phase and how
 much of it is lit, and today's bite times from the moon (`js/sky.js`). The

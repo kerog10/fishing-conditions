@@ -21,6 +21,35 @@ function isHttpUrl(value) {
   }
 }
 
+// What was caught where, per part of the report. Built from fish and place
+// names only, so a malformed summary is skipped rather than half drawn.
+export function renderSummary(summary) {
+  const sections = Array.isArray(summary?.sections) ? summary.sections : [];
+  const box = el('div', 'feed-summary');
+  box.appendChild(el('h4', 'feed-summary-title', 'This week at a glance'));
+  let rows = 0;
+  for (const section of sections) {
+    const coasts = (Array.isArray(section?.coasts) ? section.coasts : [])
+      .filter((c) => c?.species?.length || c?.places?.length);
+    if (!coasts.length || typeof section.title !== 'string') continue;
+    box.appendChild(el('p', 'feed-summary-part', section.title));
+    const list = el('ul', 'feed-summary-list');
+    for (const coast of coasts) {
+      const item = el('li', 'feed-summary-row');
+      item.appendChild(el('span', 'feed-summary-coast', coast.title || 'Across KZN'));
+      const fish = (coast.species ?? []).filter((s) => typeof s === 'string');
+      const places = (coast.places ?? []).filter((s) => typeof s === 'string');
+      let what = fish.join(', ');
+      if (places.length) what = fish.length ? `${what} at ${places.join(', ')}` : `Reports from ${places.join(', ')}`;
+      item.appendChild(el('span', 'feed-summary-fish', what));
+      list.appendChild(item);
+      rows += 1;
+    }
+    box.appendChild(list);
+  }
+  return rows ? box : null;
+}
+
 export function renderFeedCard(target, entry, now = new Date()) {
   target.replaceChildren();
   const linkable = Boolean(entry) && isHttpUrl(entry.link);
@@ -38,6 +67,8 @@ export function renderFeedCard(target, entry, now = new Date()) {
 
   card.appendChild(el('h3', 'feed-title', entry.title));
   card.appendChild(el('p', 'feed-excerpt', entry.excerpt));
+  const summary = renderSummary(entry.summary);
+  if (summary) card.appendChild(summary);
 
   // The excerpt is capped at 50 words; the link is how the report is actually
   // read, and it is Kingfisher's to serve.

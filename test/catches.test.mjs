@@ -158,11 +158,72 @@ test('the form refuses an empty fish or a future time, then saves', () => {
 
   byId(target, 'catch-when').value = '2026-12-14T06:15';
   byId(target, 'catch-size').value = '72';
-  byId(target, 'catch-where').value = 'w';
+  assert.equal(byId(target, 'catch-where').value, 'Warner Beach', 'starts on the open spot');
+  byId(target, 'catch-where').value = '  My secret gully ';
   form.fire('submit');
   assert.deepEqual(calls.at(-1), {
-    species: 'Kob', spotId: 'w', time: '2026-12-14T06:15', sizeCm: 72, kept: false, note: '',
+    species: 'Kob', place: 'My secret gully', located: null, time: '2026-12-14T06:15', sizeCm: 72, kept: false, note: '',
   });
+});
+
+test('the Where box suggests saved spots and beaches, and can use your location', async () => {
+  const here = { name: 'Near Scottburgh', lat: -30.28, lon: 30.75 };
+  const { target, calls } = render({ formOpen: true, places: ['Scottburgh', 'Warner Beach'], onLocate: async () => here });
+  const options = byId(target, 'catch-places').children.map((o) => o.value);
+  assert.deepEqual(options, ['Warner Beach', 'Scottburgh']);
+
+  const button = byClass(target, 'catch-locate')[0];
+  for (const fn of button.listeners.click) await fn();
+  assert.equal(byId(target, 'catch-where').value, 'Near Scottburgh');
+  byId(target, 'catch-fish').value = 'Shad';
+  byClass(target, 'catch-form')[0].fire('submit');
+  assert.deepEqual(calls.at(-1).located, here);
+});
+
+test('a failed location says so and keeps what was typed', async () => {
+  const { target } = render({ formOpen: true, onLocate: async () => null });
+  const button = byClass(target, 'catch-locate')[0];
+  for (const fn of button.listeners.click) await fn();
+  assert.equal(byId(target, 'catch-where').value, 'Warner Beach');
+  assert.match(byClass(target, 'catch-locate-note')[0].textContent, /Type the place instead/);
+});
+
+test('no location button where the browser cannot locate', () => {
+  const { target } = render({ formOpen: true });
+  assert.equal(byClass(target, 'catch-locate').length, 0);
+});
+
+test('a backup round-trips, and loading it twice adds nothing', () => {
+  const list = [
+    { id: 'a', species: 'Shad', time: '2026-12-10T06:00' },
+    { id: 'b', species: 'Kob', time: '2026-12-12T20:00', conditions: { tide: 'rising' } },
+  ];
+  const text = C.backupText(list, new Date('2026-12-14T08:00:00Z'));
+  const back = C.readBackup(text);
+  assert.deepEqual(back, list);
+
+  const first = C.mergeCatches([{ id: 'z', species: 'Bream', time: '2026-12-13T07:00' }], back);
+  assert.equal(first.added, 2);
+  assert.deepEqual(first.list.map((c) => c.id), ['z', 'b', 'a']);
+  const again = C.mergeCatches(first.list, back);
+  assert.equal(again.added, 0);
+  assert.equal(again.list.length, 3);
+});
+
+test('a file that is not a backup is refused with a plain message', () => {
+  for (const text of ['not json', '{}', JSON.stringify({ kind: 'other', catches: [] }), '[1,2]']) {
+    assert.throws(() => C.readBackup(text), /not a catch log backup/);
+  }
+  const mixed = JSON.stringify({ kind: 'fishing-conditions catch log', catches: [
+    { id: 'a', species: 'Shad', time: '2026-12-10T06:00' }, { id: 'b' }, { id: 'c', species: 'Kob', time: 'yesterday' },
+  ] });
+  assert.deepEqual(C.readBackup(mixed).map((c) => c.id), ['a']);
+});
+
+test('the backup buttons show, and saving is off with nothing to save', () => {
+  const { target } = render({ onExport: () => {}, onImport: () => {} });
+  assert.equal(byClass(target, 'catch-export')[0].disabled, true);
+  assert.equal(byId(target, 'catch-import').type, 'file');
 });
 
 test('each logged catch shows what, when, where and the conditions', () => {

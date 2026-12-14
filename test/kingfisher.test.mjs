@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   EXCERPT_WORDS, MIN_EXCERPT_WORDS, MAX_ENTRIES, parseEntry, mergeEntries, newPosts,
-  meta, firstRound, consume, merge,
+  meta, firstRound, consume, merge, summarise,
 } from '../tools/feeds/kingfisher.mjs';
 import { loadGazetteer } from '../tools/feeds/places.mjs';
 
@@ -260,7 +260,7 @@ test('a stored post lacking regions is re-fetched so it can be stamped', () => {
   // Post 1 is stored but predates region extraction; post 2 is fully stamped.
   const existing = [
     { id: 1, excerpt: 'x' },
-    { id: 2, excerpt: 'x', regions: { south: { species: ['Shad'] } } },
+    { id: 2, excerpt: 'x', regions: { south: { species: ['Shad'] } }, summary: null },
   ];
 
   const { next } = consume(results, existing, { gazetteer: GZ });
@@ -268,14 +268,59 @@ test('a stored post lacking regions is re-fetched so it can be stamped', () => {
   assert.deepEqual(next.map((r) => r.post.id), [1]);
 });
 
-test('nothing is re-fetched once every stored post has regions', () => {
+test('nothing is re-fetched once every stored post has regions and a summary', () => {
   const posts = [
     { id: 1, link: 'https://example.com/a/', date_gmt: '2026-08-20T14:00:00', title: { rendered: 'A' } },
   ];
   const results = [{ key: 'list', ok: true, status: 200, body: posts }];
-  const existing = [{ id: 1, excerpt: 'x', regions: {} }];
+  const existing = [{ id: 1, excerpt: 'x', regions: {}, summary: null }];
 
   const { next } = consume(results, existing, { gazetteer: GZ });
 
   assert.deepEqual(next, []);
+});
+
+test('a stored post from before summaries is re-fetched once', () => {
+  const posts = [
+    { id: 1, link: 'https://example.com/a/', date_gmt: '2026-08-20T14:00:00', title: { rendered: 'A' } },
+  ];
+  const results = [{ key: 'list', ok: true, status: 200, body: posts }];
+  const { next } = consume(results, [{ id: 1, excerpt: 'x', regions: {} }], { gazetteer: GZ });
+  assert.deepEqual(next.map((r) => r.post.id), [1]);
+});
+
+const page = (body) => `<html><style>.entry-content > p {}</style><div class="entry-content">${body}</div>`
+  + '<p><strong>Your cart is currently empty!</strong> Shad Kob Garrick</p></html>';
+
+test('the summary lists fish and places per part of the report and per coast', () => {
+  const html = page('<strong>Rock and Surf:</strong><br> <br><strong>North Coast</strong><br> <br>'
+    + 'Shad were caught at Ballito.<br> <br><strong>South Coast</strong><br> <br>Garrick on live bait.'
+    + '<br><strong>Offshore:</strong><br> <br>Couta and tuna off Durban.');
+  const s = summarise(GZ, html);
+  const surf = s.sections.find((x) => x.key === 'surf');
+  const north = surf.coasts.find((c) => c.key === 'north');
+  assert.deepEqual(north.species, ['Shad']);
+  assert.ok(north.places.includes('Ballito'), JSON.stringify(north));
+  assert.deepEqual(surf.coasts.find((c) => c.key === 'south').species, ['Garrick']);
+  const offshore = s.sections.find((x) => x.key === 'offshore');
+  assert.deepEqual(offshore.coasts[0].species, ['Couta', 'Tuna']);
+  assert.equal(offshore.coasts[0].key, 'central', 'Durban in the text picks the coast');
+});
+
+test('the summary ignores the shop page after the article and the shop address', () => {
+  const html = page('<strong>Offshore:</strong><br> <br>Snoek showed.<br> <br>'
+    + 'ONLY at The Kingfisher Durban, 53 Hunter Street, Kob specials.');
+  const fish = summarise(GZ, html).sections.flatMap((x) => x.coasts.flatMap((c) => c.species));
+  assert.deepEqual(fish, ['Snoek']);
+});
+
+test('the summary never stores the report text itself', () => {
+  const html = page('<strong>Rock and Surf:</strong><br> <br>A long sentence about Shad being caught at Ballito today.');
+  const json = JSON.stringify(summarise(GZ, html));
+  assert.equal(/sentence|caught|today/.test(json), false, json);
+});
+
+test('no gazetteer or no article gives no summary', () => {
+  assert.equal(summarise(null, page('Shad')), null);
+  assert.equal(summarise(GZ, '<html>nothing</html>'), null);
 });
