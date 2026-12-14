@@ -87,6 +87,28 @@ function emptyHero(options) {
   return empty;
 }
 
+const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+// One coloured cell per day, each the day's best score. Tapping a day opens
+// that day in the 7-day table.
+export function renderDayStrip(days, now = new Date(), { onDay } = {}) {
+  const strip = el('div', 'day-strip');
+  strip.setAttribute('role', 'group');
+  strip.setAttribute('aria-label', 'Best score each day');
+  for (const day of days) {
+    const band = scoreBand(day.score);
+    const name = dayLabel(day.date, now) === 'Today' ? 'Today' : SHORT_DAYS[day.date.getUTCDay()];
+    const cell = el('button', `day-cell bg-${band}`);
+    cell.type = 'button';
+    cell.appendChild(el('span', 'day-name', name));
+    cell.appendChild(el('span', 'day-score', String(day.score)));
+    cell.setAttribute('aria-label', `${dayLabel(day.date, now)}: best ${day.score}, ${band}`);
+    if (onDay) cell.addEventListener('click', () => onDay(day.key));
+    strip.appendChild(cell);
+  }
+  return strip;
+}
+
 // The one sentence a casual angler came for, e.g. "Best: Tomorrow 05:00–08:00,
 // pushing tide." Window times are wall-clock stamped as UTC, like hhmm expects.
 export function bestLine(best, now = new Date()) {
@@ -99,7 +121,7 @@ export function bestLine(best, now = new Date()) {
 
 // The answer the app exists to give, rendered large. Everything here comes
 // from summariseSpot; there is deliberately no second computation path.
-export function renderHero(target, summary, { now = new Date(), ...start } = {}) {
+export function renderHero(target, summary, { now = new Date(), onDay, ...start } = {}) {
   target.replaceChildren();
   target.classList.remove(...BANDS);
 
@@ -116,6 +138,7 @@ export function renderHero(target, summary, { now = new Date(), ...start } = {})
   verdict.appendChild(el('span', 'hero-word', VERDICTS[band]));
   target.appendChild(verdict);
   target.appendChild(el('p', 'hero-answer', bestLine(summary.best, now)));
+  if (summary.days?.length) target.appendChild(renderDayStrip(summary.days, now, { onDay }));
 
   const grid = el('div', 'hero-metrics');
   grid.appendChild(metric(

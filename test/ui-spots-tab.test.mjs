@@ -102,6 +102,26 @@ test('an empty card list still renders the empty state', () => {
   assert.ok(textsOf(target).some((t) => /No spots saved/.test(t)));
 });
 
+test('a card with days gets a strip, and a day opens the spot on that day', () => {
+  const target = makeElement('div');
+  const opened = [];
+  const days = [
+    { key: '2026-08-19', date: new Date('2026-08-19T06:00:00Z'), score: 72 },
+    { key: '2026-08-20', date: new Date('2026-08-20T06:00:00Z'), score: 35 },
+  ];
+
+  renderSpotsTab(target, [card({ summary: { ...card().summary, days } })], {
+    ...handlers,
+    onOpen: (id, key) => opened.push([id, key]),
+    now: new Date('2026-08-19T09:00:00Z'),
+  });
+
+  const cells = flatten(target).filter((n) => /\bday-cell\b/.test(n.className));
+  assert.equal(cells.length, 2);
+  cells[1].listeners.click();
+  assert.deepEqual(opened, [['s1', '2026-08-20']]);
+});
+
 test('the empty state offers the starter beaches when given them', () => {
   const target = makeElement('div');
   const picked = [];

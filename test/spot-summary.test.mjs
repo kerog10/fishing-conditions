@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summariseSpot } from '../js/spot-summary.js';
+import { summariseSpot, dayStrip } from '../js/spot-summary.js';
 
 const H = (hour, { seaLevel = 1, final = 50, windSpeed = 12, windDirection = 45 } = {}) => ({
   time: new Date(Date.UTC(2026, 7, 19, hour)),
@@ -184,6 +184,38 @@ test('a tide turn inside the window names the turn, not the direction', () => {
   const card = summariseSpot([H(10), ...w.hours], [w], tides, NOW);
 
   assert.equal(card.best.tide, 'over high tide');
+});
+
+// --- the day strip -----------------------------------------------------------
+
+const D = (day, hour, final) => ({ time: new Date(Date.UTC(2026, 7, day, hour)), final });
+
+test('the strip keeps each day\'s best score, today onwards', () => {
+  const hours = [
+    D(18, 9, 90), // yesterday: dropped
+    D(19, 6, 40), D(19, 15, 71),
+    D(20, 5, 55), D(20, 18, 30),
+  ];
+
+  const days = dayStrip(hours, NOW);
+
+  assert.deepEqual(days.map((d) => [d.key, d.score]), [['2026-08-19', 71], ['2026-08-20', 55]]);
+});
+
+test('today keeps its early hours, even after they have passed', () => {
+  const days = dayStrip([D(19, 2, 80), D(19, 20, 20)], NOW);
+
+  assert.equal(days[0].score, 80);
+});
+
+test('the strip stops at seven days', () => {
+  const hours = Array.from({ length: 10 }, (_, i) => D(19 + i, 6, 50));
+
+  assert.equal(dayStrip(hours, NOW).length, 7);
+});
+
+test('hours without a score are skipped', () => {
+  assert.deepEqual(dayStrip([D(19, 6, null)], NOW), []);
 });
 
 test('a window with no tide data has no tide phrase', () => {

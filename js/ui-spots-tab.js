@@ -1,5 +1,5 @@
 import { scoreBand, compass, hhmm, timeRange, tideLabel } from './format.js';
-import { renderGetStarted } from './ui.js';
+import { renderGetStarted, renderDayStrip } from './ui.js';
 
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -18,7 +18,7 @@ function tideLine(tide) {
   return bits.join(' · ');
 }
 
-export function renderSpotsTab(target, cards, { onOpen, onRemove, start }) {
+export function renderSpotsTab(target, cards, { onOpen, onRemove, start, now = new Date() }) {
   target.replaceChildren();
 
   if (!cards.length) {
@@ -58,6 +58,13 @@ export function renderSpotsTab(target, cards, { onOpen, onRemove, start }) {
 
     open.addEventListener('click', () => onOpen(spot.id));
     card.appendChild(open);
+
+    // Beside the open button, not inside it: a button cannot hold buttons.
+    if (summary.days?.length) {
+      card.appendChild(renderDayStrip(summary.days, now, {
+        onDay: (key) => onOpen(spot.id, key),
+      }));
+    }
 
     const drop = el('button', 'spot-remove', '×');
     drop.type = 'button';

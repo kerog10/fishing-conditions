@@ -91,6 +91,8 @@ test('forecast table digits clear WCAG AA on every ramp step', () => {
     ['--score-excellent', '--ramp-score-0'],
     ['--score-fair', '--ramp-score-1'],
     ['--score-poor', '--ramp-score-2'],
+    // Day-strip and week-grid cells: white text on a solid score colour.
+    ...['excellent', 'good', 'fair', 'poor'].map((b) => ['--ink-on-score', `--score-${b}`]),
   ];
 
   for (const [ink, bg] of pairs) {

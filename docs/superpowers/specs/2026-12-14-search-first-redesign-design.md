@@ -1,7 +1,11 @@
 # Search-first redesign: find a spot, see how it will be
 
-Status: changes 1, 2, 4 and 5 built on 2026-12-14. Changes 3, 6, 7 and 8 not
+Status: changes 1, 2, 3, 4 and 5 built on 2026-12-14. Changes 6, 7 and 8 not
 started. Written 2026-12-14.
+
+Change 3 computes the strip from the scored hours (`dayStrip` in
+`js/spot-summary.js`) rather than through `buildComparison`, so a spot card
+does not pay for sun and moon maths it never shows.
 
 Change 1 shipped without the place sheet: picking a quick pick or a result
 previews it in the hero card, where "Save this spot" now lives.

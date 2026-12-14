@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { setStatus, renderHero, renderWindows, bestLine, renderSpotResults } from '../js/ui.js';
+import {
+  setStatus, renderHero, renderWindows, bestLine, renderSpotResults, renderDayStrip,
+} from '../js/ui.js';
 
 function makeStatusElement() {
   const classes = new Set();
@@ -56,9 +58,11 @@ function makeNode(tag = 'div') {
       remove: (...n) => n.forEach((x) => classes.delete(x)),
       contains: (n) => classes.has(n),
     },
+    attributes: {},
     appendChild(child) { this.children.push(child); return child; },
     replaceChildren() { this.children = []; },
     addEventListener(type, fn) { this.listeners[type] = fn; },
+    setAttribute(name, value) { this.attributes[name] = value; },
   };
 }
 
@@ -258,17 +262,71 @@ test('a first visit is offered its location and starter beaches', () => {
 });
 
 test('a quick pick shows its hint beside the name', () => {
+  installDom();
   const target = makeNode('ul');
   target.hidden = true;
-  globalThis.document = {
-    createElement: (tag) => Object.assign(makeNode(tag), { setAttribute() {} }),
-  };
 
   renderSpotResults(target, [{ name: 'Blue Lagoon', lat: -29.8, lon: 31.0, hint: 'Popular' }], () => {});
 
   assert.equal(target.hidden, false);
   assert.match(heroText(target), /Blue Lagoon/);
   assert.match(heroText(target), /Popular/);
+});
+
+// --- the 7-day strip ---------------------------------------------------------
+
+const DAYS = [
+  { key: '2026-09-07', date: new Date('2026-09-07T06:00:00Z'), score: 85 },
+  { key: '2026-09-08', date: new Date('2026-09-08T06:00:00Z'), score: 62 },
+  { key: '2026-09-09', date: new Date('2026-09-09T06:00:00Z'), score: 44 },
+  { key: '2026-09-10', date: new Date('2026-09-10T06:00:00Z'), score: 12 },
+];
+
+test('the strip has one cell per day, coloured by band', () => {
+  installDom();
+
+  const strip = renderDayStrip(DAYS, new Date('2026-09-07T09:00:00Z'));
+
+  assert.equal(strip.children.length, 4);
+  assert.deepEqual(strip.children.map((c) => c.className),
+    ['day-cell bg-excellent', 'day-cell bg-good', 'day-cell bg-fair', 'day-cell bg-poor']);
+});
+
+test('the strip names today and then short weekdays', () => {
+  installDom();
+
+  const strip = renderDayStrip(DAYS, new Date('2026-09-07T09:00:00Z'));
+
+  // 7 Sep 2026 is a Monday.
+  assert.deepEqual(strip.children.map((c) => c.children[0].textContent), ['Today', 'Tue', 'Wed', 'Thu']);
+  assert.deepEqual(strip.children.map((c) => c.children[1].textContent), ['85', '62', '44', '12']);
+});
+
+test('each day cell says its day, score and band to a screen reader', () => {
+  installDom();
+
+  const strip = renderDayStrip(DAYS, new Date('2026-09-07T09:00:00Z'));
+
+  assert.equal(strip.children[1].attributes['aria-label'], 'Tomorrow: best 62, good');
+});
+
+test('tapping a day reports its key', () => {
+  installDom();
+  const opened = [];
+
+  const strip = renderDayStrip(DAYS, new Date('2026-09-07T09:00:00Z'), { onDay: (k) => opened.push(k) });
+  strip.children[2].listeners.click();
+
+  assert.deepEqual(opened, ['2026-09-09']);
+});
+
+test('the hero shows the strip when the summary has days', () => {
+  installDom();
+  const target = makeNode();
+
+  renderHero(target, { ...SUMMARY, days: DAYS }, { now: new Date('2026-09-07T09:00:00Z') });
+
+  assert.ok(target.children.some((c) => c.className === 'day-strip'));
 });
 
 test('without geolocation the location button is left out', () => {

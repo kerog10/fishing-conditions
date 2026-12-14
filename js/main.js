@@ -1,4 +1,5 @@
 import { fetchConditions, geocode } from './api.js';
+import { loadMarks, matchMarks, mergePlaces } from './marks.js';
 import { scoreHours } from './score.js';
 import { findWindows } from './windows.js';
 import { summariseDays, tideExtremes } from './daily.js';
@@ -120,6 +121,20 @@ const startOptions = () => ({
   onPickSpot: () => { els.mapDetails.open = true; },
 });
 
+// Opens the 7-day tab on one day, or on today when dayKey is null.
+function showDay(dayKey) {
+  state.openDay = dayKey;
+  state.openSlot = null;
+  paintDetail();
+  tabs.select('days');
+  if (!dayKey) return;
+  // After the tab is shown: a hidden panel has no layout to scroll within.
+  requestAnimationFrame(() => {
+    els.days.querySelector(`[data-day-key="${dayKey}"]`)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start', inline: 'start' });
+  });
+}
+
 function paintDetail() {
   const view = shown();
   const now = new Date();
@@ -133,7 +148,10 @@ function paintDetail() {
 
   els.spotName.textContent = view.spot.name;
   const windows = findWindows(view.hours);
-  renderHero(els.now, summariseSpot(view.hours, windows, tideExtremes(view.hours), now), { now });
+  renderHero(els.now, summariseSpot(view.hours, windows, tideExtremes(view.hours), now), {
+    now,
+    onDay: showDay,
+  });
   renderWindows(els.windows, windows, now);
   renderTable(
     els.days,
@@ -254,15 +272,12 @@ function paintSpotCards() {
     .sort((a, b) => (b.summary.score ?? -1) - (a.summary.score ?? -1));
 
   renderSpotsTab(els.spotCards, cards, {
-    onOpen(id) {
+    onOpen(id, dayKey = null) {
       state.active = id;
       state.preview = null;
-      state.openDay = null;
-      state.openSlot = null;
       renderPreview(els.preview, null);
       paintChips();
-      paintDetail();
-      tabs.select('days');
+      showDay(dayKey);
     },
     onRemove: removeSpotById,
     start: startOptions(),
@@ -449,6 +464,20 @@ els.resetApp.addEventListener('click', () => {
 let suggestions = [];
 let activeIndex = -1;
 
+const marks = loadMarks();
+
+// Known marks first, then OpenStreetMap. A failed map search still shows any
+// marks that matched; with none, the failure is reported as before.
+async function searchPlaces(term) {
+  const local = matchMarks(await marks, term);
+  try {
+    return mergePlaces(local, await geocode(term, map.center()));
+  } catch (err) {
+    if (local.length) return local;
+    throw err;
+  }
+}
+
 function choose(r) {
   closeSuggestions();
   suggester.cancel();
@@ -497,7 +526,7 @@ function moveActive(step) {
 }
 
 const suggester = createSuggester({
-  search: (term) => geocode(term, map.center()),
+  search: searchPlaces,
   // An emptied box goes back to the quick picks rather than to nothing.
   onResults: (results, term) => (term ? showSuggestions(results) : showQuickPicks()),
   // A failed look-up while typing is not worth an error banner: the next
@@ -547,7 +576,7 @@ els.searchForm.addEventListener('submit', async (e) => {
   suggester.cancel();
   setStatus(els.status, 'Searching…', false, true);
   try {
-    const results = await geocode(term, map.center());
+    const results = await searchPlaces(term);
     if (!results.length) {
       setStatus(els.status, `No match for “${term}”.`, true);
       closeSuggestions();

@@ -34,6 +34,13 @@ using Photon's OpenStreetMap search — no API key, no signup. Matches near the
 map's current view are listed first, and streets and buildings are left out, so
 suburbs and beaches such as Beachwood or uShaka Beach are found.
 
+Search covers South Africa only: Photon is asked for a box around the country,
+and anything whose country code is not `ZA` is dropped. Marks in
+`data/gazetteer.json` that have coordinates are searched too, and listed
+first. That is how beaches OpenStreetMap has no name for, such as Anstey's
+Beach on the Bluff, are found. Apostrophes and spacing are ignored, so
+"Ansteys Beach" finds "Anstey's Beach".
+
 ## Run it
 
 ```bash
@@ -132,11 +139,14 @@ changed, so a quiet day produces no commit.
 `data/gazetteer.json` is a hand-curated list of KZN marks with aliases and
 regions. Place names are matched against it at build time and never discovered
 from prose — the reports mention Foton, Spotify and "Foot and Mouth Disease"
-far more often than they mention beaches. Marks may carry `lat`/`lon`, which
-are **hand-supplied**: geocoding was measured and rejected, having put La Mercy
-at an airport and The Bluff at a hang-gliding site. A mark without coordinates
-still ranks in the Hotspots list; it just does not pin on the map. Each build
-logs which marks are still missing one.
+far more often than they mention beaches. It runs from Kosi Bay to Port
+Edward. Marks may carry `lat`/`lon`. Plain geocoding was measured and rejected,
+having put La Mercy at an airport and The Bluff at a hang-gliding site. So each
+coordinate is either an OpenStreetMap beach, pier or river mouth, or a town
+point snapped to the nearest OpenStreetMap coastline, and every one sits on
+the shore. A mark without coordinates still ranks in the Hotspots list; it just
+does not pin on the map and cannot be searched. Each build logs which marks
+are still missing one.
 
 ## How the score works
 

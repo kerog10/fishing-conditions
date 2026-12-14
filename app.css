@@ -439,6 +439,23 @@ table.compare .cell:focus-visible { outline: 2px solid var(--accent); outline-of
 .spot-remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .empty { color: var(--ink-muted); font-size: 14px; }
 
+.day-strip {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1); margin-top: var(--space-3);
+}
+.spot-card .day-strip { margin: 0; padding: 0 12px 12px; }
+.day-cell {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: 44px; padding: var(--space-1) 0;
+  border: 0; border-radius: var(--radius-sm);
+  color: var(--ink-on-score); line-height: 1.1;
+  transition: box-shadow var(--transition-fast);
+}
+.day-cell:hover { box-shadow: inset 0 0 0 2px var(--accent); }
+.day-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.day-name { font-size: var(--text-2xs); font-weight: 600; }
+.day-score { font-size: var(--text-sm); font-weight: 700; }
+
 
 /* Kingfisher report card, top of the Spots tab. */
 .feed-card {

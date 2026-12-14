@@ -55,6 +55,24 @@ export function windowTide(window, tides, hours = window.hours ?? []) {
   return delta > 0 ? 'pushing tide' : 'dropping tide';
 }
 
+const utcDayKey = (d) => d.toISOString().slice(0, 10);
+
+// Best score per day, today onwards. Hours are wall-clock stamped as UTC, so
+// the UTC date is the local date; past days are dropped, today is kept whole.
+export function dayStrip(hours, now = new Date(), maxDays = 7) {
+  const today = utcDayKey(now);
+  const byDay = new Map();
+  for (const h of hours) {
+    if (!Number.isFinite(h.final)) continue;
+    const key = utcDayKey(h.time);
+    if (key < today) continue;
+    const day = byDay.get(key);
+    if (!day) byDay.set(key, { key, date: h.time, score: h.final });
+    else if (h.final > day.score) day.score = h.final;
+  }
+  return [...byDay.values()].sort((a, b) => (a.key < b.key ? -1 : 1)).slice(0, maxDays);
+}
+
 export function summariseSpot(hours, windows, tides, now = new Date()) {
   const i = nearestIndex(hours, now);
   const hour = i >= 0 ? hours[i] : null;
@@ -81,6 +99,7 @@ export function summariseSpot(hours, windows, tides, now = new Date()) {
     nextWindow: upcoming
       ? { start: upcoming.start, end: upcoming.end, score: upcoming.peakFinal }
       : null,
+    days: dayStrip(hours, now),
     best: upcoming
       ? { start: upcoming.start, end: upcoming.end, tide: windowTide(upcoming, tides, hours) }
       : null,

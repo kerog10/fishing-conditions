@@ -313,6 +313,16 @@ test('marks that appeared without a coordinate are reported for the build log', 
   assert.deepEqual(missing, [{ name: 'Scottburgh', count: 2 }]);
 });
 
+test('no shipped coordinate is silently dropped by the box', () => {
+  // GZ below has already been through the box, so it cannot catch this.
+  const dropped = raw.marks
+    .filter((m) => Number.isFinite(m.lat) && Number.isFinite(m.lon))
+    .filter((m) => GZ.marks.find((g) => g.name === m.name)?.lat === null)
+    .map((m) => m.name);
+
+  assert.deepEqual(dropped, []);
+});
+
 test('the shipped gazetteer has coordinates only inside the box', () => {
   for (const m of GZ.marks) {
     if (m.lat === null) continue;

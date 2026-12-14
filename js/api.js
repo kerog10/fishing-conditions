@@ -67,6 +67,11 @@ const PLACE_TAGS = [
 ];
 const SEARCH_LIMIT = 5;
 
+// South Africa only. The box (minLon,minLat,maxLon,maxLat) also takes in
+// neighbouring countries, so parsePlaces checks the country code as well.
+const SA_BBOX = '16.3,-35.0,33.0,-22.0';
+const SA_CODE = 'ZA';
+
 export function geocodeUrl(name, near = null) {
   const bias = near && Number.isFinite(near.lat) && Number.isFinite(near.lon)
     ? `&lat=${near.lat.toFixed(4)}&lon=${near.lon.toFixed(4)}`
@@ -75,6 +80,7 @@ export function geocodeUrl(name, near = null) {
   // maps one reserve or river as several ways under the same name.
   return 'https://photon.komoot.io/api/'
     + `?q=${encodeURIComponent(name)}&limit=${SEARCH_LIMIT * 2}&lang=en`
+    + `&bbox=${SA_BBOX}`
     + bias
     + PLACE_TAGS.map((t) => `&osm_tag=${t}`).join('');
 }
@@ -221,7 +227,9 @@ export function parsePlaces(data) {
     const p = f.properties ?? {};
     const [lon, lat] = f.geometry?.coordinates ?? [];
     if (!p.name || !Number.isFinite(lat) || !Number.isFinite(lon) || !wanted(p)) continue;
-    const place = { name: p.name, admin: adminLabel(p), country: p.country ?? '', lat, lon };
+    if (p.countrycode !== SA_CODE) continue;
+    // Every result is South African now, so the country adds nothing.
+    const place = { name: p.name, admin: adminLabel(p), country: '', lat, lon };
     const key = [place.name, place.admin, place.country].join('|');
     if (seen.has(key)) continue;
     seen.add(key);

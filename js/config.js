@@ -168,7 +168,7 @@ export const CONFIG = {
   },
 
   // Offered to a first-time visitor with nothing saved. Coordinates are copied
-  // from data/gazetteer.json, which is hand-supplied; a test keeps them equal.
+  // from data/gazetteer.json; a test keeps them equal.
   starters: [
     { name: 'Blue Lagoon', lat: -29.81365, lon: 31.04041 },
     { name: 'Virginia Beach', lat: -29.77069, lon: 31.05975 },

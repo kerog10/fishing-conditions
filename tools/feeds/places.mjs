@@ -9,17 +9,9 @@
 
 const REGIONS = ['north', 'central', 'south'];
 
-// The KZN coastal strip. Coordinates are hand-supplied, so this is a sanity
-// check on typing, not a geocoder: a transposed pair or a dropped minus sign
-// lands far outside it and is caught here rather than rendering a pin in the
-// wrong hemisphere.
-//
-// Geocoding was measured and rejected on 2026-09-01: of 56 marks, Nominatim
-// resolved 3 to a real shore feature, 37 to inland town centroids, 9 to the
-// wrong feature entirely (La Mercy -> King Shaka Airport, The Bluff -> a
-// hang-gliding site) and 7 not at all -- the 7 being the named fishing marks
-// rather than the towns.
-export const KZN_BOX = { minLat: -31.2, maxLat: -28.8, minLon: 30.0, maxLon: 32.9 };
+// Port Edward to Kosi Bay. A typing check, not a geocoder: a swapped pair or a
+// dropped minus sign lands outside it. The README says where coordinates come from.
+export const KZN_BOX = { minLat: -31.2, maxLat: -26.8, minLon: 30.0, maxLon: 33.0 };
 
 // Both halves or neither: a lone latitude cannot place a pin.
 function coordsOf(mark) {

@@ -44,10 +44,26 @@ test('parsePlaces keeps the suburb and the reserve, drops streets and buildings'
   ]);
   const [suburb] = places;
   assert.equal(suburb.admin, 'Durban North, KwaZulu-Natal');
-  assert.equal(suburb.country, 'South Africa');
+  assert.equal(suburb.country, '', 'every result is South African, so the label drops it');
   // GeoJSON is [lon, lat]; swapping them puts Durban off the coast of Somalia.
   assert.equal(suburb.lat, -29.7833333);
   assert.equal(suburb.lon, 31.0452778);
+});
+
+test('geocode url keeps the search inside South Africa', () => {
+  assert.match(geocodeUrl('Ansteys'), /&bbox=16\.3,-35\.0,33\.0,-22\.0/);
+});
+
+test('parsePlaces drops places outside South Africa', () => {
+  const feature = (name, countrycode) => ({
+    type: 'Feature',
+    geometry: { type: 'Point', coordinates: [31, -29.9] },
+    properties: { name, countrycode, osm_key: 'natural', osm_value: 'beach' },
+  });
+
+  const places = parsePlaces({ features: [feature('Ansteys Creek', 'AU'), feature('Brighton Beach', 'ZA')] });
+
+  assert.deepEqual(places.map((p) => p.name), ['Brighton Beach']);
 });
 
 test('parsePlaces tolerates an empty or malformed response', () => {

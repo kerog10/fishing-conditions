@@ -43,6 +43,8 @@ const SHELL = [
   './js/ui-hotspots.js',
   './js/spot-intel.js',
   './js/windows.js',
+  './js/marks.js',
+  './data/gazetteer.json',
   './vendor/suncalc.mjs',
   './vendor/leaflet.js',
   './vendor/leaflet.css',
