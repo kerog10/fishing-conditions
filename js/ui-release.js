@@ -2,6 +2,7 @@
 // holds the fish.
 import { matchesFish } from './limits-content.js';
 import { pictureCredits } from './ui-limits.js';
+import { baitChips } from './ui-bait.js';
 
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -35,7 +36,9 @@ function card(fish, image) {
   head.appendChild(names);
   article.appendChild(head);
   if (fish.status) article.appendChild(el('p', 'release-status', `${fish.status}. Always let it go.`));
+  if (fish.baits?.length) article.appendChild(baitChips(fish.name, fish.baits));
   article.appendChild(line('Spot it:', fish.id));
+  if (fish.where) article.appendChild(line('Where:', fish.where));
   article.appendChild(line('Handle:', fish.handle));
   return article;
 }

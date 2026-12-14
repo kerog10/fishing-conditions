@@ -170,13 +170,13 @@ export const FISH_IMAGES = Object.freeze({
     "license": "CC BY 2.0",
     "page": "https://commons.wikimedia.org/wiki/File:Scalloped_hammerhead_shark_(Sphyrna_lewini)_Costa_Rica_(cropped).jpg"
   },
-  "Giant guitarfish": {
+  "Giant sandshark": {
     "src": "images/fish/rhynchobatus-djiddensis.jpg",
     "credit": "Peter Giger",
     "license": "CC BY 2.0",
     "page": "https://commons.wikimedia.org/wiki/File:Rhynchobatus_djiddensis_durban.jpg"
   },
-  "Lesser guitarfish": {
+  "Lesser sandshark": {
     "src": "images/fish/acroteriobatus-annulatus.jpg",
     "credit": "Amada44",
     "license": "CC BY-SA 3.0",

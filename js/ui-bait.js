@@ -35,7 +35,16 @@ function head(entry, image) {
   return top;
 }
 
-export function renderBait(target, { baits, rules, limits = [], images = {} }) {
+export function baitChips(name, baits) {
+  const chips = el('ul', 'bait-chips');
+  chips.setAttribute('aria-label', `Baits for ${name}`);
+  for (const b of baits) chips.appendChild(el('li', 'bait-chip', b));
+  return chips;
+}
+
+export function renderBait(target, {
+  baits, rules, limits = [], images = {}, release = [],
+}) {
   target.replaceChildren();
   target.appendChild(el('h2', 'guide-section', 'Bait guide'));
   target.appendChild(el('p', 'limits-intro', 'What common KZN fish take, and where and when to find them.'));
@@ -44,10 +53,7 @@ export function renderBait(target, { baits, rules, limits = [], images = {} }) {
   for (const entry of baits) {
     const card = el('article', 'bait-card');
     card.appendChild(head(entry, images[entry.limit]));
-    const chips = el('ul', 'bait-chips');
-    chips.setAttribute('aria-label', `Baits for ${entry.fish}`);
-    for (const b of entry.baits) chips.appendChild(el('li', 'bait-chip', b));
-    card.appendChild(chips);
+    card.appendChild(baitChips(entry.fish, entry.baits));
     card.appendChild(line('Where:', entry.where));
     card.appendChild(line('When:', entry.when));
     const rule = limitText(limits.find((r) => r.name === entry.limit));
@@ -55,6 +61,22 @@ export function renderBait(target, { baits, rules, limits = [], images = {} }) {
     list.appendChild(card);
   }
   target.appendChild(list);
+
+  const sport = release.filter((f) => f.baits?.length);
+  if (sport.length) {
+    target.appendChild(el('h3', 'release-group-title bait-release-title', 'Sharks, sandsharks and rays'));
+    target.appendChild(el('p', 'limits-intro', 'Catch and release only. See the Sharks and rays page for safe handling.'));
+    const more = el('div', 'bait-list');
+    for (const fish of sport) {
+      const card = el('article', 'bait-card');
+      card.appendChild(head({ fish: fish.name }, images[fish.name]));
+      card.appendChild(baitChips(fish.name, fish.baits));
+      card.appendChild(line('Where:', fish.where));
+      card.appendChild(line('Keep:', fish.status ? `No. ${fish.status}, always let it go.` : 'No. Let it go.'));
+      more.appendChild(card);
+    }
+    target.appendChild(more);
+  }
 
   const notes = el('ul', 'limits-general');
   for (const text of rules) notes.appendChild(el('li', null, text));

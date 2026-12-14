@@ -38,6 +38,29 @@ test('statuses are real Red List words', () => {
   for (const f of RELEASE) assert.ok(allowed.has(f.status), `${f.name}: ${f.status}`);
 });
 
+test('sharks and rays have baits and a place to find them', () => {
+  for (const f of RELEASE.filter((x) => x.group !== 'other')) {
+    assert.ok(Array.isArray(f.baits), `${f.name} has no bait list`);
+    assert.ok(f.where, `${f.name} has no where`);
+  }
+  assert.ok(RELEASE.filter((f) => f.baits?.length).length >= 10);
+});
+
+test('the bait page lists sharks and rays as catch and release', async () => {
+  const { renderBait } = await import('../js/ui-bait.js');
+  const { BAITS, BAIT_RULES } = await import('../js/bait-content.js');
+  const target = makeElement('section');
+  renderBait(target, { baits: BAITS, rules: BAIT_RULES, limits: LIMITS, release: RELEASE });
+  const texts = textsOf(target);
+  assert.ok(texts.includes('Sharks, sandsharks and rays'));
+  assert.ok(texts.includes('Lesser sandshark'));
+  assert.ok(texts.includes('Whole mackerel'));
+  assert.ok(texts.includes('No. Critically endangered, always let it go.'));
+  assert.equal(texts.includes('Blackspotted electric ray'), false, 'no baits, so not on the bait page');
+  const cards = byClass(target, 'bait-card').length;
+  assert.equal(cards, BAITS.length + RELEASE.filter((f) => f.baits?.length).length);
+});
+
 test('a fish on both pages has the same scientific name', () => {
   for (const f of RELEASE) {
     const kept = LIMITS.find((r) => r.name === f.name);
@@ -62,6 +85,14 @@ test('the page shows each fish in its group, with status, and filters by nicknam
   assert.equal(shown.length, 1);
   const groupsShown = byClass(target, 'release-group').filter((g) => !g.hidden);
   assert.equal(groupsShown.length, 1);
+
+  for (const term of ['sandshark', 'sand shark']) {
+    filter.value = term;
+    filter.listeners.input[0]();
+    const names = byClass(target, 'release-card').filter((c) => !c.hidden)
+      .map((c) => textsOf(c).find((t) => /sandshark/i.test(t)));
+    assert.deepEqual(names, ['Giant sandshark', 'Lesser sandshark'], term);
+  }
 
   filter.value = 'zzz';
   filter.listeners.input[0]();

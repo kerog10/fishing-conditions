@@ -369,7 +369,7 @@ renderLearnTabs(els.panels.learn, [
     key: 'bait',
     label: 'Bait',
     render: (box) => renderBait(box, {
-      baits: BAITS, rules: BAIT_RULES, limits: LIMITS, images: FISH_IMAGES,
+      baits: BAITS, rules: BAIT_RULES, limits: LIMITS, images: FISH_IMAGES, release: RELEASE,
     }),
   },
   {

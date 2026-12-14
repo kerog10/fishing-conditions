@@ -1015,6 +1015,7 @@ body.sheet-open { padding-bottom: calc(68px + 340px + env(safe-area-inset-bottom
 .release-group[hidden], .release-card[hidden] { display: none; }
 .release-group-title { margin: 0 0 var(--space-2); font-size: var(--text-sm); color: var(--ink-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 .release-card + .release-card { margin-top: var(--space-3); }
+.bait-release-title { margin-top: var(--space-5); }
 .release-status { margin: 0 0 var(--space-1); font-size: var(--text-sm); font-weight: 650; color: var(--score-poor); }
 
 .bait { margin-top: var(--space-5); }
