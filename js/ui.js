@@ -2,6 +2,7 @@ import {
   compass, scoreBand, timeRange, dayLabel, relativeAge, hhmm, tideLabel,
 } from './format.js';
 import { renderSky } from './ui-sky.js';
+import { dropWarning, trendWords } from './sea-temp.js';
 
 const VERDICTS = {
   excellent: 'Go now.',
@@ -244,6 +245,8 @@ export function renderHero(target, summary, {
   target.appendChild(el('p', 'hero-answer', bestLine(summary.best, now)));
   if (summary.days?.length) target.appendChild(renderDayStrip(summary.days, now, { onDay }));
   target.appendChild(metricsGrid(summary));
+  const cold = dropWarning(summary.sea, now);
+  if (cold) target.appendChild(coldNote(cold));
   if (summary.tidePlan?.days.length) target.appendChild(renderTideTimes(summary.tidePlan, now));
   if (summary.sky) target.appendChild(renderSky(summary.sky));
 }
@@ -265,7 +268,18 @@ export function metricsGrid(summary) {
     'Next turn',
     summary.tide.nextTurn ? `${summary.tide.nextTurn.type} ${hhmm(summary.tide.nextTurn.time)}` : DASH,
   ));
+  // Inland spots have no sea, so the pair is left out rather than dashed.
+  if (summary.sea) {
+    grid.appendChild(metric('Sea', `${Math.round(summary.sea.now)}°C`));
+    grid.appendChild(metric('Next 24 h', trendWords(summary.sea)));
+  }
   return grid;
+}
+
+export function coldNote(text) {
+  const note = el('p', 'sea-drop', text);
+  note.setAttribute('role', 'note');
+  return note;
 }
 
 export function renderWindows(target, windows, now = new Date()) {

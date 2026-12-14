@@ -175,6 +175,8 @@ function conditionsText(c) {
   if (c.tide) parts.push(TIDE[c.tide]);
   if (c.windSpeed !== null) parts.push(`Wind ${c.windSpeed} km/h ${c.windDir ?? ''}`.trim());
   if (c.swell !== null) parts.push(`Swell ${c.swell.toFixed(1)} m`);
+  // Older catches were saved before sea temperature was recorded.
+  if (Number.isFinite(c.seaTemp)) parts.push(`Sea ${Math.round(c.seaTemp)}°C`);
   if (c.moon) parts.push(`${c.moon.name}, ${c.moon.lit}% lit`);
   if (c.light) parts.push(LIGHT[c.light]);
   return parts.join(' · ');

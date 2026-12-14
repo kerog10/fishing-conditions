@@ -94,8 +94,15 @@ export function renderSpotsTab(target, cards, {
     open.appendChild(head);
 
     open.appendChild(el('div', 'spot-line', tideLine(summary.tide)));
+    const sea = summary.sea ? ` · sea ${Math.round(summary.sea.now)}°C` : '';
     open.appendChild(el('div', 'spot-line',
-      `${n0(summary.wind.speed)} km/h ${compass(summary.wind.direction)}`.trim()));
+      `${`${n0(summary.wind.speed)} km/h ${compass(summary.wind.direction)}`.trim()}${sea}`));
+    if (summary.sea?.drop) {
+      const d = summary.sea.drop;
+      open.appendChild(el('div', 'spot-line spot-cold', d.started
+        ? `Cold water: down ${d.by.toFixed(1)}°C`
+        : `Cold water coming: down ${d.by.toFixed(1)}°C`));
+    }
     open.appendChild(el('div', 'spot-line', summary.nextWindow
       ? `next ${timeRange(summary.nextWindow.start, summary.nextWindow.end)} · ${summary.nextWindow.score}`
       : 'no good window in the next 7 days'));

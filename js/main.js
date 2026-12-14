@@ -1,6 +1,7 @@
 import { fetchConditions, geocode } from './api.js';
 import { loadMarks, matchMarks, nameForPoint, searchWithin } from './marks.js';
 import { swipeToClose } from './sheet-swipe.js';
+import { seaTemp } from './sea-temp.js';
 import { buildShareUrl, readSharedPlace, sharePlace } from './share.js';
 import { scoreHours } from './score.js';
 import { findWindows } from './windows.js';
@@ -117,6 +118,7 @@ function shown() {
 
 function summaryOf(hours, now, place) {
   const summary = summariseSpot(hours, findWindows(hours), tideExtremes(hours), now);
+  summary.sea = seaTemp(hours, now);
   if (place && hours.length) summary.sky = skyFor(now, place.lat, place.lon, place.offset, now);
   return summary;
 }

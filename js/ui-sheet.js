@@ -2,8 +2,9 @@ import { compass, scoreBand } from './format.js';
 import { renderSky } from './ui-sky.js';
 import {
   actionButton, loadingBlock, skeleton, failureBlock, verdictRow, bestLine, renderDayStrip,
-  renderTideTimes, tideWords,
+  renderTideTimes, tideWords, coldNote,
 } from './ui.js';
+import { dropWarning } from './sea-temp.js';
 
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -19,6 +20,7 @@ function conditionsLine(summary) {
   }
   if (Number.isFinite(summary.swell?.height)) bits.push(`Swell ${summary.swell.height.toFixed(1)} m`);
   if (summary.tide?.state) bits.push(`Tide ${tideWords(summary.tide.state).toLowerCase()}`);
+  if (summary.sea) bits.push(`Sea ${Math.round(summary.sea.now)}°C`);
   return bits.join(' · ');
 }
 
@@ -55,6 +57,8 @@ export function renderPlaceSheet(target, place, {
     }
     const line = conditionsLine(summary);
     if (line) body.appendChild(el('p', 'sheet-conditions', line));
+    const cold = dropWarning(summary.sea, now);
+    if (cold) body.appendChild(coldNote(cold));
     if (summary.tidePlan?.days.length) body.appendChild(renderTideTimes(summary.tidePlan, now));
     if (summary.sky) body.appendChild(renderSky(summary.sky));
   }

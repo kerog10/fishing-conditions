@@ -40,7 +40,7 @@ function hours() {
     out.push({
       time: new Date(Date.UTC(2026, 11, 14, h)),
       seaLevel: Math.sin(((h - 6) / 12) * Math.PI),
-      windSpeed: 12.4, windDirection: 45, swellHeight: 1.26, final: 63.6,
+      windSpeed: 12.4, windDirection: 45, swellHeight: 1.26, seaSurfaceTemperature: 23.84, final: 63.6,
     });
   }
   return out;
@@ -76,6 +76,7 @@ test('conditions come from the forecast hour at the time of the catch', () => {
   assert.equal(c.windSpeed, 12);
   assert.equal(c.windDir, 'NE');
   assert.equal(c.swell, 1.3);
+  assert.equal(c.seaTemp, 23.8);
   assert.equal(c.score, 64);
   assert.equal(c.light, 'day');
   assert.match(c.moon.name, /moon|crescent|quarter|gibbous/i);

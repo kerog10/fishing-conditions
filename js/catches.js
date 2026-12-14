@@ -56,6 +56,7 @@ export function conditionsAt({ time, hours = [], lat, lon, offset = 7200 }) {
     windSpeed: null,
     windDir: null,
     swell: null,
+    seaTemp: null,
     score: null,
     moon: {
       name: moonPhaseName(phase),
@@ -71,6 +72,7 @@ export function conditionsAt({ time, hours = [], lat, lon, offset = 7200 }) {
   out.windSpeed = Number.isFinite(h.windSpeed) ? Math.round(h.windSpeed) : null;
   out.windDir = Number.isFinite(h.windDirection) ? compass(h.windDirection) : null;
   out.swell = Number.isFinite(h.swellHeight) ? Math.round(h.swellHeight * 10) / 10 : null;
+  out.seaTemp = Number.isFinite(h.seaSurfaceTemperature) ? Math.round(h.seaSurfaceTemperature * 10) / 10 : null;
   out.score = Number.isFinite(h.final) ? Math.round(h.final) : null;
   return out;
 }

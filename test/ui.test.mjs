@@ -116,6 +116,27 @@ test('the hero reports swell and the tide state', () => {
   assert.match(out, /14:20/);
 });
 
+test('the hero shows the sea temperature, its trend and a cold-water warning', () => {
+  installDom();
+  const target = makeNode();
+  const sea = {
+    now: 23.6, trend: 'cooling', change: -2.4,
+    drop: { from: 24, to: 21, by: 3, at: new Date('2026-09-08T18:00:00Z'), started: false },
+  };
+  renderHero(target, { ...SUMMARY, sea }, { now: new Date('2026-09-07T09:00:00Z') });
+  const out = heroText(target);
+  assert.match(out, /Sea 24°C/);
+  assert.match(out, /Cooling 2\.4°C/);
+  assert.match(out, /Cold water coming: the sea drops from 24°C to 21°C by Tue 18:00/);
+});
+
+test('no sea, as inland, shows no sea cells and no warning', () => {
+  installDom();
+  const target = makeNode();
+  renderHero(target, SUMMARY, { now: new Date('2026-09-07T09:00:00Z') });
+  assert.doesNotMatch(heroText(target), /Sea|Cold water/);
+});
+
 test('a missing reading renders a dash rather than null or NaN', () => {
   installDom();
   const target = makeNode();
