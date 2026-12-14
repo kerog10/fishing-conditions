@@ -209,6 +209,15 @@ test('fetchConditions computes agreement when the model request succeeds', async
   assert.equal(result.hours[0].agreement.swell, undefined);
 });
 
+test('the comparison asks for ECMWF 9 km and Meteo-France waves', () => {
+  const weather = new URL(modelForecastUrl(-30.08, 30.87)).searchParams;
+  assert.equal(weather.get('models'), 'gfs_seamless,icon_seamless,ecmwf_ifs');
+  assert.match(weather.get('hourly'), /wind_gusts_10m/);
+  const sea = new URL(modelMarineUrl(-30.08, 30.87)).searchParams;
+  assert.equal(sea.get('models'), 'gwam,meteofrance_wave');
+  assert.equal(sea.get('hourly'), 'swell_wave_height');
+});
+
 test('the plain forecast request is still the only fatal one', async () => {
   const fakeFetch = async (url) => (url.includes('open-meteo.com/v1/forecast') && !url.includes('models=')
     ? { ok: false, status: 503, statusText: 'down' }

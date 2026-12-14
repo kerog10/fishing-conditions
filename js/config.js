@@ -114,8 +114,10 @@ export const CONFIG = {
   // is regional and Open-Meteo drops an unavailable model silently, so the
   // models actually present are always read back off the response.
   models: {
-    forecast: ['gfs_seamless', 'icon_seamless', 'ecmwf_ifs025'],
-    marine: ['gwam', 'ecmwf_wam025'],
+    // ecmwf_ifs is the 9 km run. The 25 km ecmwf_ifs025 has no gusts.
+    forecast: ['gfs_seamless', 'icon_seamless', 'ecmwf_ifs'],
+    // ECMWF's wave model gives no swell height, so Meteo-France is the second.
+    marine: ['gwam', 'meteofrance_wave'],
     // Only the parameters that decide whether you go. Tripling all twenty
     // across three models would be payload for nothing. Keys are table row
     // keys; values are Open-Meteo parameter names.

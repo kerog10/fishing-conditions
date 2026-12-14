@@ -12,10 +12,32 @@ const forecastHourly = {
   time: TIMES,
   wind_speed_10m_gfs_seamless: [10, 18, 30],
   wind_speed_10m_icon_seamless: [11, 20, 12],
-  wind_speed_10m_ecmwf_ifs025: [null, null, null],
+  wind_speed_10m_ecmwf_ifs: [null, null, null],
   wind_gusts_10m_gfs_seamless: [20, 30, 44],
   wind_gusts_10m_icon_seamless: [21, 31, 45],
 };
+
+test('ECMWF 9 km gusts join the gust comparison', () => {
+  const series = modelSeries({
+    time: TIMES,
+    wind_gusts_10m_gfs_seamless: [36.7, 33.5, 32.8],
+    wind_gusts_10m_icon_seamless: [31.0, 27.7, 30.2],
+    wind_gusts_10m_ecmwf_ifs: [35.6, 36.4, 36.7],
+  }, 'wind_gusts_10m');
+  assert.deepEqual(series.map((s) => s.model), ['gfs_seamless', 'icon_seamless', 'ecmwf_ifs']);
+});
+
+test('ECMWF waves give no swell height, so Meteo-France is the second swell', () => {
+  // Real response shape for Warner Beach, 14 Dec 2026.
+  const series = modelSeries({
+    time: TIMES,
+    swell_wave_height_gwam: [1.10, 1.16, 1.24],
+    swell_wave_height_ecmwf_wam: [null, null, null],
+    swell_wave_height_meteofrance_wave: [1.36, 1.40, 1.46],
+  }, 'swell_wave_height');
+  assert.deepEqual(series.map((s) => s.model), ['gwam', 'meteofrance_wave']);
+  assert.deepEqual(CONFIG.models.marine, ['gwam', 'meteofrance_wave']);
+});
 
 test('models are read off the response keys, not a requested list', () => {
   const series = modelSeries(forecastHourly, 'wind_speed_10m');
@@ -26,7 +48,7 @@ test('a model key with no data is not an available model', () => {
   // Open-Meteo returns keys with unit "undefined" and all-null values.
   // Presence of a key is not evidence of data.
   const series = modelSeries(forecastHourly, 'wind_speed_10m');
-  assert.ok(!series.some((s) => s.model === 'ecmwf_ifs025'));
+  assert.ok(!series.some((s) => s.model === 'ecmwf_ifs'));
 });
 
 test('the marine best_match prefix is normalised', () => {
@@ -88,7 +110,7 @@ test('forecast and marine sources merge into one index', () => {
         hourly: {
           time: TIMES,
           swell_wave_height_gwam: [1.0, 1.0, 1.0],
-          swell_wave_height_ecmwf_wam025: [1.2, 2.0, 1.1],
+          swell_wave_height_meteofrance_wave: [1.2, 2.0, 1.1],
         },
       },
       params: CONFIG.models.marineParams,

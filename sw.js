@@ -1,4 +1,4 @@
-const CACHE = 'fishing-conditions-v15';
+const CACHE = 'fishing-conditions-v16';
 
 // How long to wait for the network before falling back to the cached copy.
 // Long enough to ride out a slow beach connection, short enough that a dead

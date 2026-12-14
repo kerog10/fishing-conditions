@@ -75,12 +75,12 @@ const GROUPS = [
   },
 ];
 
-// gfs_seamless -> GFS, ecmwf_ifs025 -> ECMWF, ecmwf_wam025 -> ECMWF-WAM.
 // The resolution suffix is noise once you are looking at three numbers.
-const modelName = (id) => id
+const MODEL_NAMES = { meteofrance_wave: 'Météo-France' };
+export const modelName = (id) => MODEL_NAMES[id] ?? id
   .replace(/_seamless$/, '')
-  .replace(/_ifs\d+$/, '')
-  .replace(/_wam\d+$/, '-wam')
+  .replace(/_ifs\d*$/, '')
+  .replace(/_wam\d*$/, '-wam')
   .replace(/_/g, '-')
   .toUpperCase();
 
