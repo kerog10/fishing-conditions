@@ -1,5 +1,6 @@
 import { fetchConditions, geocode } from './api.js';
 import { loadMarks, matchMarks, nameForPoint, searchWithin } from './marks.js';
+import { swipeToClose } from './sheet-swipe.js';
 import { buildShareUrl, readSharedPlace, sharePlace } from './share.js';
 import { scoreHours } from './score.js';
 import { findWindows } from './windows.js';
@@ -788,6 +789,8 @@ els.resetApp.addEventListener('click', () => {
   els.appMenu.open = false;
   clearEverything();
 });
+
+swipeToClose(els.sheet, closeSheet);
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && e.target !== els.search && !els.sheet.hidden) closeSheet();

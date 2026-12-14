@@ -842,11 +842,14 @@ body { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: var(--shadow-sheet);
   animation: sheet-up 220ms ease-out;
+  transition: transform 180ms ease-out;
+  overscroll-behavior: contain;
 }
 .place-sheet[hidden] { display: none; }
 .place-sheet::before {
   content: ''; display: block; width: 40px; height: 4px; margin: 0 auto var(--space-2);
   border-radius: var(--radius-full); background: var(--line-strong);
+  cursor: grab;
 }
 @keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } }
 body.sheet-open { padding-bottom: calc(68px + 340px + env(safe-area-inset-bottom)); }
