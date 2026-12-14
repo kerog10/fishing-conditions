@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summariseSpot, dayStrip } from '../js/spot-summary.js';
+import { summariseSpot, dayStrip, tideTimes } from '../js/spot-summary.js';
 
 const H = (hour, { seaLevel = 1, final = 50, windSpeed = 12, windDirection = 45 } = {}) => ({
   time: new Date(Date.UTC(2026, 7, 19, hour)),
@@ -220,4 +220,33 @@ test('hours without a score are skipped', () => {
 
 test('a window with no tide data has no tide phrase', () => {
   assert.equal(withWindow(W(14, 17, [null, null, null])).best.tide, null);
+});
+
+const TIDES = [
+  { type: 'high', time: new Date('2026-12-13T22:40:00Z'), height: 0.9 },
+  { type: 'low', time: new Date('2026-12-14T05:10:00Z'), height: -0.8 },
+  { type: 'high', time: new Date('2026-12-14T11:25:00Z'), height: 0.95 },
+  { type: 'low', time: new Date('2026-12-14T17:40:00Z'), height: -0.7 },
+  { type: 'high', time: new Date('2026-12-15T00:05:00Z'), height: 1.0 },
+  { type: 'low', time: new Date('2026-12-15T06:15:00Z'), height: -0.85 },
+  { type: 'high', time: new Date('2026-12-16T01:00:00Z'), height: 1.05 },
+];
+
+test('tide times cover today and tomorrow only, grouped by day', () => {
+  const days = tideTimes(TIDES, new Date('2026-12-14T09:00:00Z'));
+
+  assert.deepEqual(days.map((d) => d.key), ['2026-12-14', '2026-12-15']);
+  assert.deepEqual(days[0].turns.map((t) => t.type), ['low', 'high', 'low']);
+  assert.equal(days[1].turns.length, 2);
+});
+
+test('turns already over today are kept and marked past', () => {
+  const [today] = tideTimes(TIDES, new Date('2026-12-14T09:00:00Z'));
+
+  assert.deepEqual(today.turns.map((t) => t.past), [true, false, false]);
+  assert.equal(today.turns[0].height, -0.8);
+});
+
+test('no tide data gives no tide days', () => {
+  assert.deepEqual(tideTimes([], new Date('2026-12-14T09:00:00Z')), []);
 });

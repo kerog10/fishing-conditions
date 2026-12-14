@@ -1,4 +1,6 @@
-import { compass, scoreBand, timeRange, dayLabel, relativeAge, hhmm } from './format.js';
+import {
+  compass, scoreBand, timeRange, dayLabel, relativeAge, hhmm, tideLabel,
+} from './format.js';
 
 const VERDICTS = {
   excellent: 'Go now.',
@@ -154,6 +156,28 @@ export function renderDayStrip(days, now = new Date(), { onDay } = {}) {
   return strip;
 }
 
+// Today's and tomorrow's highs and lows, for anglers who plan on the tide.
+export function renderTideTimes(tideDays, now = new Date()) {
+  const box = el('div', 'tide-times');
+  box.appendChild(el('h3', 'tide-times-title', 'Tides'));
+  for (const day of tideDays) {
+    const row = el('div', 'tide-day');
+    row.appendChild(el('span', 'tide-day-name', dayLabel(day.date, now)));
+    const list = el('ul', 'tide-turns');
+    for (const t of day.turns) {
+      const item = el('li', `tide-turn tide-${t.type}${t.past ? ' is-past' : ''}`);
+      item.appendChild(el('span', 'tide-type', tideLabel(t.type)));
+      item.appendChild(el('span', 'tide-time', hhmm(t.time)));
+      if (t.height !== null) item.appendChild(el('span', 'tide-height', `${t.height.toFixed(1)} m`));
+      if (t.past) item.setAttribute('aria-label', `${tideLabel(t.type)} ${hhmm(t.time)}, already passed`);
+      list.appendChild(item);
+    }
+    row.appendChild(list);
+    box.appendChild(row);
+  }
+  return box;
+}
+
 // The one sentence a casual angler came for, e.g. "Best: Tomorrow 05:00–08:00,
 // pushing tide." Window times are wall-clock stamped as UTC, like hhmm expects.
 export function bestLine(best, now = new Date()) {
@@ -193,6 +217,7 @@ export function renderHero(target, summary, {
   target.appendChild(el('p', 'hero-answer', bestLine(summary.best, now)));
   if (summary.days?.length) target.appendChild(renderDayStrip(summary.days, now, { onDay }));
   target.appendChild(metricsGrid(summary));
+  if (summary.tideDays?.length) target.appendChild(renderTideTimes(summary.tideDays, now));
 }
 
 export function metricsGrid(summary) {

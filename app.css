@@ -936,6 +936,21 @@ body.sheet-open { padding-bottom: calc(68px + 340px + env(safe-area-inset-bottom
   animation: status-spin 0.7s linear infinite;
 }
 
+.tide-times { margin-top: var(--space-4); }
+.tide-times-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-2xs); text-transform: uppercase; letter-spacing: 0.8px;
+  font-weight: 700; color: var(--ink-muted);
+}
+.tide-day { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-1) 0; }
+.tide-day + .tide-day { border-top: 1px solid var(--line); }
+.tide-day-name { flex: none; width: 76px; font-size: var(--text-sm); font-weight: 650; color: var(--ink); }
+.tide-turns { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; list-style: none; }
+.tide-turn { display: inline-flex; gap: 6px; font-size: var(--text-sm); color: var(--ink); }
+.tide-type { font-weight: 650; }
+.tide-height { color: var(--ink-muted); }
+.tide-turn.is-past { color: var(--ink-muted); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+
 .limits-intro { margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--ink-muted); }
 .limits-intro a { color: var(--accent); font-weight: 620; }
 .limits-filter {

@@ -16,6 +16,9 @@ such as "Near Warner Beach", when one is within 3 km. Every
 saved spot gets a coloured strip of each day's best score; tap a day to jump
 to that spot's detail for that day.
 
+The score card and the place panel both list today's and tomorrow's high and
+low tide times, with turns already passed struck through.
+
 While anything loads, the app says so where the answer will appear: grey
 placeholders, a spinner in the search box, a busy location button. A failed
 load shows its message in the card that failed, with a "Try again" button.

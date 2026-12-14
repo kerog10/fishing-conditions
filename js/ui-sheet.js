@@ -1,6 +1,7 @@
 import { compass, scoreBand } from './format.js';
 import {
   actionButton, loadingBlock, skeleton, failureBlock, verdictRow, bestLine, renderDayStrip,
+  renderTideTimes,
 } from './ui.js';
 
 const el = (tag, className, text) => {
@@ -53,6 +54,7 @@ export function renderPlaceSheet(target, place, {
     }
     const line = conditionsLine(summary);
     if (line) body.appendChild(el('p', 'sheet-conditions', line));
+    if (summary.tideDays?.length) body.appendChild(renderTideTimes(summary.tideDays, now));
   }
   target.appendChild(body);
 

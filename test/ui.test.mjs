@@ -365,6 +365,30 @@ test('a failed hero shows the error with Try again', () => {
   assert.equal(retried, 1);
 });
 
+test('the hero lists today and tomorrow tides, past ones marked', () => {
+  installDom();
+  const target = makeNode();
+  const tideDays = [
+    { key: '2026-09-07', date: new Date('2026-09-07T00:00:00Z'), turns: [
+      { type: 'low', time: new Date('2026-09-07T05:10:00Z'), height: -0.8, past: true },
+      { type: 'high', time: new Date('2026-09-07T11:25:00Z'), height: 0.9, past: false },
+    ] },
+    { key: '2026-09-08', date: new Date('2026-09-08T00:00:00Z'), turns: [
+      { type: 'low', time: new Date('2026-09-08T06:15:00Z'), height: null, past: false },
+    ] },
+  ];
+
+  renderHero(target, { ...SUMMARY, tideDays }, { now: new Date('2026-09-07T09:00:00Z') });
+  const box = findClass(target, 'tide-times');
+  const out = heroText(box);
+
+  assert.match(out, /Today/);
+  assert.match(out, /Tomorrow/);
+  assert.match(out, /High 11:25 0\.9 m/);
+  assert.match(out, /Low 06:15/);
+  assert.equal(findClass(box, 'is-past').attributes['aria-label'], 'Low 05:10, already passed');
+});
+
 test('while locating, the location button is busy and disabled', () => {
   installDom();
   const target = makeNode();

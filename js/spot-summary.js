@@ -73,6 +73,28 @@ export function dayStrip(hours, now = new Date(), maxDays = 7) {
   return [...byDay.values()].sort((a, b) => (a.key < b.key ? -1 : 1)).slice(0, maxDays);
 }
 
+// Highs and lows for today and the next day, grouped by day. Today's turns
+// that are already over stay in the list, marked past, so the day reads whole.
+export function tideTimes(tides, now = new Date(), maxDays = 2) {
+  const today = utcDayKey(now);
+  const byDay = new Map();
+  for (const t of tides) {
+    const key = utcDayKey(t.time);
+    if (key < today) continue;
+    if (!byDay.has(key)) {
+      if (byDay.size >= maxDays) break;
+      byDay.set(key, { key, date: t.time, turns: [] });
+    }
+    byDay.get(key).turns.push({
+      type: t.type,
+      time: t.time,
+      height: Number.isFinite(t.height) ? t.height : null,
+      past: t.time <= now,
+    });
+  }
+  return [...byDay.values()];
+}
+
 export function summariseSpot(hours, windows, tides, now = new Date()) {
   const i = nearestIndex(hours, now);
   const hour = i >= 0 ? hours[i] : null;
@@ -100,6 +122,7 @@ export function summariseSpot(hours, windows, tides, now = new Date()) {
       ? { start: upcoming.start, end: upcoming.end, score: upcoming.peakFinal }
       : null,
     days: dayStrip(hours, now),
+    tideDays: tideTimes(tides, now),
     best: upcoming
       ? { start: upcoming.start, end: upcoming.end, tide: windowTide(upcoming, tides, hours) }
       : null,
