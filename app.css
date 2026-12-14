@@ -972,6 +972,23 @@ body.sheet-open { padding-bottom: calc(68px + 340px + env(safe-area-inset-bottom
 .tide-phase.is-past { color: var(--ink-muted); }
 .tide-phase.is-past .tide-range { text-decoration: line-through; text-decoration-color: var(--line-strong); }
 
+.bait { margin-top: var(--space-5); }
+.bait-list { display: grid; gap: var(--space-3); }
+.bait-card {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line); border-radius: var(--radius-lg);
+  background: var(--surface); box-shadow: var(--shadow-sm);
+}
+.bait-card .guide-title { margin: 0 0 var(--space-2); }
+.bait-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0 0 var(--space-2); padding: 0; list-style: none; }
+.bait-chip {
+  padding: 2px var(--space-2); border-radius: var(--radius-full);
+  background: var(--surface-sunk); border: 1px solid var(--line);
+  font-size: var(--text-sm); color: var(--ink);
+}
+.bait-line { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--ink); }
+.bait-label { font-weight: 650; color: var(--ink-muted); }
+
 .limits-intro { margin: 0 0 var(--space-3); font-size: var(--text-sm); color: var(--ink-muted); }
 .limits-intro a { color: var(--accent); font-weight: 620; }
 .limits-filter {

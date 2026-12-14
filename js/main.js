@@ -33,6 +33,8 @@ import {
   LIMITS, PROTECTED, GENERAL, LIMITS_CHECKED, LIMITS_SOURCE,
 } from './limits-content.js';
 import { renderLimits } from './ui-limits.js';
+import { BAITS, BAIT_RULES } from './bait-content.js';
+import { renderBait } from './ui-bait.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -345,6 +347,12 @@ renderLearn(els.panels.learn, LEARN, SECTIONS);
     checked: LIMITS_CHECKED,
     source: LIMITS_SOURCE,
   });
+
+  const bait = document.createElement('section');
+  bait.className = 'bait';
+  bait.setAttribute('aria-label', 'Bait guide');
+  box.after(bait);
+  renderBait(bait, { baits: BAITS, rules: BAIT_RULES, limits: LIMITS });
 }
 
 for (const name of tabs.names) {
