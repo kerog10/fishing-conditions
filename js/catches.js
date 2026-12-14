@@ -37,6 +37,20 @@ export function removeCatch(list, id) {
   return list.filter((c) => c.id !== id);
 }
 
+// Keeps the id, so a backup loaded later still sees it as the same catch.
+export function updateCatch(list, id, changes) {
+  const old = list.find((c) => c.id === id);
+  if (!old) return list;
+  return addCatch(removeCatch(list, id), { ...old, ...changes, id });
+}
+
+// The saved tide and wind belong to the old time and place. Change either,
+// and they must be worked out again.
+export function movedCatch(old, { time, place, located }) {
+  const name = (s) => (s ?? '').trim().toLowerCase();
+  return Boolean(located) || time !== old.time || name(place) !== name(old.spot?.name);
+}
+
 function light(time, sun) {
   const near = (event) => event && Math.abs(time - event) <= HOUR_MS;
   if (near(sun.sunrise)) return 'dawn';

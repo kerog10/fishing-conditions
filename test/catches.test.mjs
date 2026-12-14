@@ -194,6 +194,55 @@ test('no location button where the browser cannot locate', () => {
   assert.equal(byClass(target, 'catch-locate').length, 0);
 });
 
+const SAVED = {
+  id: 'x', species: 'Shad', time: '2026-12-13T06:15', sizeCm: 41, kept: true, note: 'sardine',
+  spot: { name: 'Umkomaas', lat: -30.2, lon: 30.8 }, conditions: { tide: 'rising' },
+};
+
+test('editing keeps the id and the order by time', () => {
+  const list = [
+    { id: 'b', species: 'Kob', time: '2026-12-12T20:00' },
+    { id: 'a', species: 'Bream', time: '2026-12-10T06:00' },
+  ];
+  const moved = C.updateCatch(list, 'a', { time: '2026-12-13T07:00', sizeCm: 30 });
+  assert.deepEqual(moved.map((c) => c.id), ['a', 'b']);
+  assert.deepEqual(moved[0], { id: 'a', species: 'Bream', time: '2026-12-13T07:00', sizeCm: 30 });
+  assert.equal(C.updateCatch(list, 'nope', { species: 'X' }), list);
+});
+
+test('only a new time or place needs the conditions worked out again', () => {
+  assert.equal(C.movedCatch(SAVED, { time: SAVED.time, place: ' umkomaas ' }), false);
+  assert.equal(C.movedCatch(SAVED, { time: '2026-12-13T07:00', place: 'Umkomaas' }), true);
+  assert.equal(C.movedCatch(SAVED, { time: SAVED.time, place: 'Scottburgh' }), true);
+  assert.equal(C.movedCatch(SAVED, { time: SAVED.time, place: 'Umkomaas', located: { lat: 1, lon: 2 } }), true);
+  assert.equal(C.movedCatch({ ...SAVED, spot: null }, { time: SAVED.time, place: '' }), false);
+});
+
+test('Edit opens the form in place, filled in, and saves with the same id', () => {
+  const { target, calls, built } = render({ catches: [SAVED], editingId: 'x', onEdit: () => {} });
+  assert.ok(built, 'the form is there to focus');
+  assert.equal(byClass(target, 'catch-open').length, 1, 'the new-catch button stays');
+  assert.equal(byClass(target, 'catch-edit').length, 0, 'the row being edited is the form');
+  assert.equal(byId(target, 'catch-fish').value, 'Shad');
+  assert.equal(byId(target, 'catch-where').value, 'Umkomaas');
+  assert.equal(byId(target, 'catch-when').value, '2026-12-13T06:15');
+  assert.equal(byId(target, 'catch-size').value, '41');
+  assert.equal(byId(target, 'catch-note').value, 'sardine');
+  assert.equal(byClass(target, 'catch-save')[0].textContent, 'Save changes');
+  byId(target, 'catch-size').value = '43';
+  byClass(target, 'catch-form')[0].fire('submit');
+  assert.deepEqual(calls.at(-1), {
+    id: 'x', species: 'Shad', place: 'Umkomaas', located: null, time: '2026-12-13T06:15', sizeCm: 43, kept: true, note: 'sardine',
+  });
+});
+
+test('each catch has an Edit button', () => {
+  const edits = [];
+  const { target } = render({ catches: [SAVED], onEdit: (id) => edits.push(id) });
+  byClass(target, 'catch-edit')[0].fire('click');
+  assert.deepEqual(edits, ['x']);
+});
+
 test('a backup round-trips, and loading it twice adds nothing', () => {
   const list = [
     { id: 'a', species: 'Shad', time: '2026-12-10T06:00' },

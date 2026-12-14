@@ -24,16 +24,18 @@ function field(labelText, input, id) {
 }
 
 function form({
-  species, spots, places, defaultSpotId, nowValue, onSave, onCancel, onLocate,
+  species, spots, places, defaultSpotId, nowValue, onSave, onCancel, onLocate, editing = null,
 }) {
-  const box = el('form', 'catch-form');
+  const box = el('form', editing ? 'catch-form catch-form-edit' : 'catch-form');
   box.noValidate = true;
+  if (editing) box.appendChild(el('h3', 'tide-times-title', `Edit ${editing.species}`));
 
   const fish = el('input', 'catch-input');
   fish.type = 'text';
   fish.required = true;
   fish.autocomplete = 'off';
   fish.placeholder = 'e.g. Shad';
+  if (editing) fish.value = editing.species;
   fish.setAttribute('list', 'catch-species');
   const options = el('datalist');
   options.id = 'catch-species';
@@ -52,7 +54,9 @@ function form({
   where.autocomplete = 'off';
   where.placeholder = 'Type a place, e.g. Warner Beach';
   where.setAttribute('list', 'catch-places');
-  where.value = spots.find((s) => s.id === defaultSpotId)?.name ?? '';
+  where.value = editing
+    ? editing.spot?.name ?? ''
+    : spots.find((s) => s.id === defaultSpotId)?.name ?? '';
   const placeList = el('datalist');
   placeList.id = 'catch-places';
   for (const name of [...new Set([...spots.map((s) => s.name), ...places])]) {
@@ -90,7 +94,7 @@ function form({
 
   const when = el('input', 'catch-input');
   when.type = 'datetime-local';
-  when.value = nowValue;
+  when.value = editing?.time ?? nowValue;
   when.max = nowValue;
   box.appendChild(field('When', when, 'catch-when'));
 
@@ -100,6 +104,7 @@ function form({
   size.min = '1';
   size.max = '400';
   size.placeholder = 'Optional';
+  if (editing?.sizeCm) size.value = String(editing.sizeCm);
   box.appendChild(field('Length in cm', size, 'catch-size'));
 
   const kept = el('div', 'catch-kept');
@@ -111,7 +116,7 @@ function form({
     radio.type = 'radio';
     radio.name = 'catch-kept';
     radio.value = value;
-    radio.checked = value === 'released';
+    radio.checked = value === (editing?.kept ? 'kept' : 'released');
     label.appendChild(radio);
     label.appendChild(el('span', null, text));
     kept.appendChild(label);
@@ -122,6 +127,7 @@ function form({
   note.type = 'text';
   note.maxLength = 140;
   note.placeholder = 'Optional, e.g. sardine on a slider';
+  if (editing?.note) note.value = editing.note;
   box.appendChild(field('Bait or note', note, 'catch-note'));
 
   const error = el('p', 'catch-error');
@@ -130,7 +136,7 @@ function form({
   box.appendChild(error);
 
   const actions = el('div', 'catch-actions');
-  const save = el('button', 'catch-save', 'Save catch');
+  const save = el('button', 'catch-save', editing ? 'Save changes' : 'Save catch');
   save.type = 'submit';
   const cancel = el('button', 'catch-cancel', 'Cancel');
   cancel.type = 'button';
@@ -157,6 +163,7 @@ function form({
     save.disabled = true;
     save.textContent = 'Saving…';
     onSave({
+      ...(editing ? { id: editing.id } : {}),
       species: name,
       place: where.value.trim(),
       located,
@@ -173,8 +180,9 @@ function conditionsText(c) {
   if (!c) return '';
   const parts = [];
   if (c.tide) parts.push(TIDE[c.tide]);
-  if (c.windSpeed !== null) parts.push(`Wind ${c.windSpeed} km/h ${c.windDir ?? ''}`.trim());
-  if (c.swell !== null) parts.push(`Swell ${c.swell.toFixed(1)} m`);
+  // Number checks, not null checks: a hand-edited backup may leave fields out.
+  if (Number.isFinite(c.windSpeed)) parts.push(`Wind ${c.windSpeed} km/h ${c.windDir ?? ''}`.trim());
+  if (Number.isFinite(c.swell)) parts.push(`Swell ${c.swell.toFixed(1)} m`);
   // Older catches were saved before sea temperature was recorded.
   if (Number.isFinite(c.seaTemp)) parts.push(`Sea ${Math.round(c.seaTemp)}°C`);
   if (c.moon) parts.push(`${c.moon.name}, ${c.moon.lit}% lit`);
@@ -182,7 +190,7 @@ function conditionsText(c) {
   return parts.join(' · ');
 }
 
-function row(entry, now, onRemove) {
+function row(entry, now, onRemove, onEdit) {
   const item = el('li', 'catch-row');
   const head = el('div', 'catch-head');
   head.appendChild(el('span', 'catch-species', entry.species));
@@ -197,11 +205,20 @@ function row(entry, now, onRemove) {
   if (cond) item.appendChild(el('p', 'catch-conditions', cond));
   if (entry.note) item.appendChild(el('p', 'catch-note', entry.note));
 
+  const actions = el('div', 'catch-row-actions');
+  if (onEdit) {
+    const edit = el('button', 'catch-edit', 'Edit');
+    edit.type = 'button';
+    edit.setAttribute('aria-label', `Edit ${entry.species}, ${when}`);
+    edit.addEventListener('click', () => onEdit(entry.id));
+    actions.appendChild(edit);
+  }
   const remove = el('button', 'catch-remove', 'Delete');
   remove.type = 'button';
   remove.setAttribute('aria-label', `Delete ${entry.species}, ${when}`);
   remove.addEventListener('click', () => onRemove(entry.id));
-  item.appendChild(remove);
+  actions.appendChild(remove);
+  item.appendChild(actions);
   return item;
 }
 
@@ -238,15 +255,16 @@ function backupBox(count, onExport, onImport) {
 export function renderCatches(target, {
   catches, patterns, species, spots, places = [], defaultSpotId, nowValue, now,
   formOpen = false, savedNote = '', onOpenForm, onSave, onCancel, onRemove, onLocate,
-  onExport, onImport,
+  onExport, onImport, editingId = null, onEdit,
 }) {
+  const editing = catches.find((c) => c.id === editingId) ?? null;
   target.replaceChildren();
   target.appendChild(el('h2', 'guide-section', 'My catches'));
   target.appendChild(el('p', 'limits-intro',
     'Log each fish you catch. The app saves the tide, wind and moon with it, so you can see what works for you. It stays on this phone.'));
 
   let built = null;
-  if (formOpen) {
+  if (formOpen && !editing) {
     built = form({
       species, spots, places, defaultSpotId, nowValue, onSave, onCancel, onLocate,
     });
@@ -280,7 +298,19 @@ export function renderCatches(target, {
   if (catches.length) {
     target.appendChild(el('h3', 'release-group-title', `${catches.length} ${catches.length === 1 ? 'catch' : 'catches'}`));
     const list = el('ul', 'catch-list');
-    for (const entry of catches) list.appendChild(row(entry, now, onRemove));
+    for (const entry of catches) {
+      if (entry === editing) {
+        // The form opens in the catch's own place, so you keep your spot in a long list.
+        built = form({
+          species, spots, places, nowValue, onSave, onCancel, onLocate, editing,
+        });
+        const item = el('li', 'catch-row catch-row-editing');
+        item.appendChild(built.box);
+        list.appendChild(item);
+      } else {
+        list.appendChild(row(entry, now, onRemove, onEdit));
+      }
+    }
     target.appendChild(list);
   }
   if (onExport || onImport) target.appendChild(backupBox(catches.length, onExport, onImport));

@@ -1086,13 +1086,18 @@ body.sheet-open { padding-bottom: calc(68px + 340px + env(safe-area-inset-bottom
   position: relative; padding: var(--space-3) var(--space-4);
   border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface);
 }
-.catch-head { display: flex; gap: var(--space-2); align-items: baseline; padding-right: 64px; }
+.catch-head { display: flex; gap: var(--space-2); align-items: baseline; padding-right: 128px; }
 .catch-species { font-weight: 650; color: var(--ink); }
 .catch-facts { font-size: var(--text-sm); color: var(--ink-muted); }
 .catch-row p { margin: var(--space-1) 0 0; font-size: var(--text-sm); color: var(--ink); }
 .catch-row .catch-conditions, .catch-row .catch-note { color: var(--ink-muted); }
-.catch-remove {
+.catch-row-actions {
   position: absolute; top: var(--space-2); right: var(--space-2);
+  display: flex; gap: var(--space-1);
+}
+.catch-row-editing { padding: 0; border: 0; background: none; }
+.catch-row-editing .catch-form { margin: 0; }
+.catch-edit, .catch-remove {
   min-height: 36px; padding: 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-md);
   background: var(--surface); color: var(--ink-muted); font: inherit; font-size: var(--text-sm); cursor: pointer;
 }

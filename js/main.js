@@ -24,7 +24,7 @@ import { summariseSpot } from './spot-summary.js';
 import { skyFor, wallNow, SA_OFFSET_SECONDS } from './sky.js';
 import {
   loadCatches, saveCatches, addCatch, removeCatch, conditionsAt, insights, makeCatchId,
-  backupText, readBackup, mergeCatches,
+  backupText, readBackup, mergeCatches, updateCatch, movedCatch,
 } from './catches.js';
 import { renderCatches } from './ui-catches.js';
 import { renderSkyWeek } from './ui-sky.js';
@@ -363,7 +363,9 @@ function paintTabs() {
 
 // --- Catch log ----------------------------------------------------------------
 
-const catchLog = { list: loadCatches(), formOpen: false, savedNote: '', places: [] };
+const catchLog = {
+  list: loadCatches(), formOpen: false, editingId: null, savedNote: '', places: [],
+};
 
 // Suggestions for the Fish box. "Kob, shore and estuary" is a rule, not a fish.
 const CATCH_SPECIES = [...new Set([
@@ -414,6 +416,21 @@ async function hoursFor(place) {
   if (known) return known;
   const { payload } = await loadSpotData(place.lat, place.lon);
   return payload ? score(payload, place.lat, place.lon) : null;
+}
+
+async function placeAndConditions(form) {
+  const place = await resolvePlace(form.place, form.located);
+  const data = await within(8000, hoursFor(place).catch(() => null));
+  return {
+    spot: place ? { name: place.name, lat: place.lat ?? null, lon: place.lon ?? null } : null,
+    conditions: conditionsAt({
+      time: new Date(`${form.time}:00Z`),
+      hours: data?.hours ?? [],
+      lat: place?.lat,
+      lon: place?.lon,
+      offset: data?.offset ?? SA_OFFSET_SECONDS,
+    }),
+  };
 }
 
 function locateForCatch() {
@@ -467,45 +484,51 @@ function paintCatches() {
     nowValue: now.toISOString().slice(0, 16),
     now,
     formOpen: catchLog.formOpen,
+    editingId: catchLog.editingId,
     savedNote: catchLog.savedNote,
     onLocate: locateForCatch(),
     onExport: downloadBackup,
     onImport: loadBackup,
     onOpenForm() {
       catchLog.formOpen = true;
+      catchLog.editingId = null;
       catchLog.savedNote = '';
       paintCatches();
     },
     onCancel() {
       catchLog.formOpen = false;
+      catchLog.editingId = null;
+      paintCatches();
+    },
+    onEdit(id) {
+      catchLog.editingId = id;
+      catchLog.formOpen = false;
+      catchLog.savedNote = '';
       paintCatches();
     },
     async onSave(form) {
-      const place = await resolvePlace(form.place, form.located);
-      const data = await within(8000, hoursFor(place).catch(() => null));
-      const conditions = conditionsAt({
-        time: new Date(`${form.time}:00Z`),
-        hours: data?.hours ?? [],
-        lat: place?.lat,
-        lon: place?.lon,
-        offset: data?.offset ?? SA_OFFSET_SECONDS,
-      });
-      const entry = {
-        id: makeCatchId(),
+      const old = form.id ? catchLog.list.find((c) => c.id === form.id) : null;
+      const facts = {
         species: form.species,
         time: form.time,
         sizeCm: form.sizeCm,
         kept: form.kept,
         note: form.note,
-        spot: place ? { name: place.name, lat: place.lat ?? null, lon: place.lon ?? null } : null,
-        conditions,
       };
-      catchLog.list = addCatch(catchLog.list, entry);
+      // A fixed size or note keeps the saved tide and wind. Only a new time
+      // or place has to look them up again.
+      const where = old && !movedCatch(old, form)
+        ? { spot: old.spot, conditions: old.conditions }
+        : await placeAndConditions(form);
+      catchLog.list = old
+        ? updateCatch(catchLog.list, old.id, { ...facts, ...where })
+        : addCatch(catchLog.list, { id: makeCatchId(), ...facts, ...where });
       const ok = saveCatches(catchLog.list);
       catchLog.formOpen = false;
-      catchLog.savedNote = ok
-        ? `Saved your ${form.species}.`
-        : 'Saved for now, but this phone would not store it. It may be lost on reload.';
+      catchLog.editingId = null;
+      catchLog.savedNote = !ok
+        ? 'Saved for now, but this phone would not store it. It may be lost on reload.'
+        : old ? `Updated your ${form.species}.` : `Saved your ${form.species}.`;
       paintCatches();
     },
     onRemove(id) {
@@ -513,6 +536,7 @@ function paintCatches() {
       // eslint-disable-next-line no-alert
       if (!entry || !globalThis.confirm(`Delete this ${entry.species}?`)) return;
       catchLog.list = removeCatch(catchLog.list, id);
+      if (catchLog.editingId === id) catchLog.editingId = null;
       saveCatches(catchLog.list);
       catchLog.savedNote = '';
       paintCatches();
