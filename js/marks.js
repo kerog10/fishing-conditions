@@ -75,6 +75,22 @@ export function mergePlaces(local, remote, max = 5) {
   return [...local, ...remote.filter((p) => !seen.has(normaliseName(p.name)))].slice(0, max);
 }
 
+// Known beaches must not wait on a slow map search. Past waitMs they show
+// alone. With none, the map search is waited for as before.
+export async function searchWithin(local, remote, waitMs = 4000) {
+  let timer;
+  const late = new Promise((resolve) => { timer = setTimeout(() => resolve(null), waitMs); });
+  try {
+    const found = await (local.length ? Promise.race([remote, late]) : remote);
+    return found ? mergePlaces(local, found) : local;
+  } catch (err) {
+    if (local.length) return local;
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 // Search still works without the marks, so a failed load resolves to null.
 export async function loadMarks(fetchImpl = globalThis.fetch) {
   try {

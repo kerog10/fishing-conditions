@@ -1,7 +1,24 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { normaliseName, matchMarks, mergePlaces, loadMarks } from '../js/marks.js';
+import { normaliseName, matchMarks, mergePlaces, loadMarks, searchWithin } from '../js/marks.js';
+
+const never = new Promise(() => {});
+const beach = { name: 'Umhlanga', lat: -29.7, lon: 31.1 };
+
+test('known beaches show at once when the map search hangs', async () => {
+  assert.deepEqual(await searchWithin([beach], never, 20), [beach]);
+});
+
+test('a quick map search is merged after the known beaches', async () => {
+  const other = { name: 'Umhlanga Rocks', lat: -29.72, lon: 31.09 };
+  assert.deepEqual(await searchWithin([beach], Promise.resolve([beach, other]), 1000), [beach, other]);
+});
+
+test('a failed map search still shows known beaches, else reports the failure', async () => {
+  assert.deepEqual(await searchWithin([beach], Promise.reject(new Error('offline')), 1000), [beach]);
+  await assert.rejects(searchWithin([], Promise.reject(new Error('offline')), 1000), /offline/);
+});
 
 const GAZETTEER = JSON.parse(readFileSync(new URL('../data/gazetteer.json', import.meta.url), 'utf8'));
 

@@ -1,5 +1,5 @@
 import { fetchConditions, geocode } from './api.js';
-import { loadMarks, matchMarks, mergePlaces, nameForPoint } from './marks.js';
+import { loadMarks, matchMarks, nameForPoint, searchWithin } from './marks.js';
 import { buildShareUrl, readSharedPlace, sharePlace } from './share.js';
 import { scoreHours } from './score.js';
 import { findWindows } from './windows.js';
@@ -811,13 +811,7 @@ marks.then((gz) => {
 // Known marks first, then OpenStreetMap. A failed map search still shows any
 // marks that matched; with none, the failure is reported as before.
 async function searchPlaces(term) {
-  const local = matchMarks(await marks, term);
-  try {
-    return mergePlaces(local, await geocode(term, map.center()));
-  } catch (err) {
-    if (local.length) return local;
-    throw err;
-  }
+  return searchWithin(matchMarks(await marks, term), geocode(term, map.center()));
 }
 
 // A spinner in the search box while any look-up is still out.
