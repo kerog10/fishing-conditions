@@ -111,7 +111,8 @@ test('the hero reports swell and the tide state', () => {
   const out = heroText(target);
 
   assert.match(out, /1\.6 m/);
-  assert.match(out, /rising/i);
+  assert.match(out, /Coming in/);
+  assert.doesNotMatch(out, /rising/i);
   assert.match(out, /14:20/);
 });
 
@@ -365,28 +366,32 @@ test('a failed hero shows the error with Try again', () => {
   assert.equal(retried, 1);
 });
 
-test('the hero lists today and tomorrow tides, past ones marked', () => {
+test('the hero says which way the tide goes, and each stretch with both times', () => {
   installDom();
   const target = makeNode();
-  const tideDays = [
-    { key: '2026-09-07', date: new Date('2026-09-07T00:00:00Z'), turns: [
-      { type: 'low', time: new Date('2026-09-07T05:10:00Z'), height: -0.8, past: true },
-      { type: 'high', time: new Date('2026-09-07T11:25:00Z'), height: 0.9, past: false },
-    ] },
-    { key: '2026-09-08', date: new Date('2026-09-08T00:00:00Z'), turns: [
-      { type: 'low', time: new Date('2026-09-08T06:15:00Z'), height: null, past: false },
-    ] },
-  ];
+  const T = (iso) => new Date(`2026-09-${iso}Z`);
+  const out1 = { direction: 'out', start: T('06T22:40:00'), end: T('07T05:10:00'), to: 'low', toHeight: -0.8, past: true, current: false };
+  const in1 = { direction: 'in', start: T('07T05:10:00'), end: T('07T11:25:00'), to: 'high', toHeight: 0.9, past: false, current: true };
+  const in2 = { direction: 'in', start: T('07T23:00:00'), end: T('08T06:15:00'), to: 'high', toHeight: null, past: false, current: false };
+  const tidePlan = {
+    now: { direction: 'in', until: T('07T11:25:00'), to: 'high' },
+    days: [
+      { key: '2026-09-07', date: T('07T00:00:00'), phases: [out1, in1, in2] },
+      { key: '2026-09-08', date: T('08T00:00:00'), phases: [in2] },
+    ],
+  };
 
-  renderHero(target, { ...SUMMARY, tideDays }, { now: new Date('2026-09-07T09:00:00Z') });
+  renderHero(target, { ...SUMMARY, tidePlan }, { now: T('07T09:00:00') });
   const box = findClass(target, 'tide-times');
   const out = heroText(box);
 
-  assert.match(out, /Today/);
+  assert.match(out, /Coming in now, until high tide at 11:25/);
+  assert.match(out, /Going out 22:40 Sun to 05:10 low -0\.8 m/);
+  assert.match(out, /Coming in 05:10 to 11:25 high 0\.9 m/);
+  assert.match(out, /Coming in 23:00 to 06:15 Tue high/);
   assert.match(out, /Tomorrow/);
-  assert.match(out, /High 11:25 0\.9 m/);
-  assert.match(out, /Low 06:15/);
-  assert.equal(findClass(box, 'is-past').attributes['aria-label'], 'Low 05:10, already passed');
+  assert.match(findClass(box, 'is-now').attributes['aria-label'], /happening now$/);
+  assert.match(findClass(box, 'is-past').attributes['aria-label'], /already over$/);
 });
 
 test('while locating, the location button is busy and disabled', () => {

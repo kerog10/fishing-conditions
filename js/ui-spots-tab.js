@@ -1,6 +1,6 @@
 import { scoreBand, compass, hhmm, timeRange, tideLabel } from './format.js';
 import {
-  renderGetStarted, renderDayStrip, loadingBlock, skeleton, failureBlock,
+  renderGetStarted, renderDayStrip, loadingBlock, skeleton, failureBlock, tideWords,
 } from './ui.js';
 
 const el = (tag, className, text) => {
@@ -14,9 +14,11 @@ const n0 = (v) => (Number.isFinite(v) ? String(Math.round(v)) : '–');
 
 function tideLine(tide) {
   if (!tide.state) return 'No tide data here';
-  const bits = [tide.state];
+  const turn = tide.nextTurn
+    ? ` until ${tideLabel(tide.nextTurn.type).toLowerCase()} tide at ${hhmm(tide.nextTurn.time)}`
+    : '';
+  const bits = [`${tideWords(tide.state)}${turn}`];
   if (Number.isFinite(tide.height)) bits.push(`${tide.height.toFixed(1)} m`);
-  if (tide.nextTurn) bits.push(`${tideLabel(tide.nextTurn.type)} ${hhmm(tide.nextTurn.time)}`);
   return bits.join(' · ');
 }
 

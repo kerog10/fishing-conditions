@@ -16,8 +16,11 @@ such as "Near Warner Beach", when one is within 3 km. Every
 saved spot gets a coloured strip of each day's best score; tap a day to jump
 to that spot's detail for that day.
 
-The score card and the place panel both list today's and tomorrow's high and
-low tide times, with turns already passed struck through.
+The score card and the place panel both say which way the tide is going now,
+e.g. "Going out now, until low tide at 11:55", then list today's and
+tomorrow's tide as stretches with both clock times: "Coming in 11:55 to 17:55,
+high 0.6 m". The stretch under way is highlighted and finished ones are
+struck through. Tide words are "coming in" and "going out" everywhere.
 
 While anything loads, the app says so where the answer will appear: grey
 placeholders, a spinner in the search box, a busy location button. A failed

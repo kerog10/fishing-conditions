@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { summariseSpot, dayStrip, tideTimes } from '../js/spot-summary.js';
+import { summariseSpot, dayStrip, tidePhases } from '../js/spot-summary.js';
 
 const H = (hour, { seaLevel = 1, final = 50, windSpeed = 12, windDirection = 45 } = {}) => ({
   time: new Date(Date.UTC(2026, 7, 19, hour)),
@@ -232,21 +232,50 @@ const TIDES = [
   { type: 'high', time: new Date('2026-12-16T01:00:00Z'), height: 1.05 },
 ];
 
-test('tide times cover today and tomorrow only, grouped by day', () => {
-  const days = tideTimes(TIDES, new Date('2026-12-14T09:00:00Z'));
+const AT_9 = new Date('2026-12-14T09:00:00Z');
+
+test('each stretch runs from one turn to the next, with both times', () => {
+  const { days } = tidePhases(TIDES, AT_9);
+  const [first, second] = days[0].phases;
+
+  assert.equal(first.direction, 'out');
+  assert.deepEqual([first.start.toISOString(), first.end.toISOString()],
+    ['2026-12-13T22:40:00.000Z', '2026-12-14T05:10:00.000Z']);
+  assert.equal(first.to, 'low');
+  assert.equal(first.toHeight, -0.8);
+  assert.equal(second.direction, 'in');
+  assert.equal(second.to, 'high');
+});
+
+test('a stretch over midnight shows on both days, and only two days show', () => {
+  const { days } = tidePhases(TIDES, AT_9);
 
   assert.deepEqual(days.map((d) => d.key), ['2026-12-14', '2026-12-15']);
-  assert.deepEqual(days[0].turns.map((t) => t.type), ['low', 'high', 'low']);
-  assert.equal(days[1].turns.length, 2);
+  assert.equal(days[0].phases.length, 4);
+  const overnight = days[0].phases[3];
+  assert.equal(days[1].phases[0], overnight);
+  assert.equal(overnight.end.toISOString(), '2026-12-15T00:05:00.000Z');
 });
 
-test('turns already over today are kept and marked past', () => {
-  const [today] = tideTimes(TIDES, new Date('2026-12-14T09:00:00Z'));
+test('the stretch happening now is marked, earlier ones are past', () => {
+  const { now, days } = tidePhases(TIDES, AT_9);
 
-  assert.deepEqual(today.turns.map((t) => t.past), [true, false, false]);
-  assert.equal(today.turns[0].height, -0.8);
+  assert.deepEqual(days[0].phases.map((p) => [p.past, p.current]),
+    [[true, false], [false, true], [false, false], [false, false]]);
+  assert.equal(now.direction, 'in');
+  assert.equal(now.to, 'high');
+  assert.equal(now.until.toISOString(), '2026-12-14T11:25:00.000Z');
 });
 
-test('no tide data gives no tide days', () => {
-  assert.deepEqual(tideTimes([], new Date('2026-12-14T09:00:00Z')), []);
+test('before the first turn in the data, the stretch has an end but no start', () => {
+  const [lead] = tidePhases(TIDES.slice(1), new Date('2026-12-14T02:00:00Z')).days[0].phases;
+
+  assert.equal(lead.start, null);
+  assert.equal(lead.direction, 'out');
+  assert.equal(lead.end.toISOString(), '2026-12-14T05:10:00.000Z');
+  assert.equal(lead.current, true);
+});
+
+test('no tide data gives no stretches and no direction', () => {
+  assert.deepEqual(tidePhases([], AT_9), { now: null, days: [] });
 });

@@ -156,24 +156,50 @@ export function renderDayStrip(days, now = new Date(), { onDay } = {}) {
   return strip;
 }
 
-// Today's and tomorrow's highs and lows, for anglers who plan on the tide.
-export function renderTideTimes(tideDays, now = new Date()) {
+const TIDE_WORDS = { rising: 'Coming in', falling: 'Going out', slack: 'Slack' };
+export const tideWords = (state) => TIDE_WORDS[state] ?? state;
+
+const DIRECTION = { in: 'Coming in', out: 'Going out' };
+const ARROW = { in: '↑', out: '↓' };
+
+// A time on another day than the row it sits in gets that day's short name.
+function clock(time, dayKey) {
+  const key = time.toISOString().slice(0, 10);
+  return key === dayKey ? hhmm(time) : `${hhmm(time)} ${SHORT_DAYS[time.getUTCDay()]}`;
+}
+
+// Which way the tide is going, and each stretch from turn to turn with both
+// times, e.g. "Coming in 11:55 to 17:55, high 0.6 m".
+export function renderTideTimes(plan, now = new Date()) {
   const box = el('div', 'tide-times');
   box.appendChild(el('h3', 'tide-times-title', 'Tides'));
-  for (const day of tideDays) {
-    const row = el('div', 'tide-day');
-    row.appendChild(el('span', 'tide-day-name', dayLabel(day.date, now)));
-    const list = el('ul', 'tide-turns');
-    for (const t of day.turns) {
-      const item = el('li', `tide-turn tide-${t.type}${t.past ? ' is-past' : ''}`);
-      item.appendChild(el('span', 'tide-type', tideLabel(t.type)));
-      item.appendChild(el('span', 'tide-time', hhmm(t.time)));
-      if (t.height !== null) item.appendChild(el('span', 'tide-height', `${t.height.toFixed(1)} m`));
-      if (t.past) item.setAttribute('aria-label', `${tideLabel(t.type)} ${hhmm(t.time)}, already passed`);
+
+  if (plan.now) {
+    box.appendChild(el('p', `tide-now tide-${plan.now.direction}`,
+      `${ARROW[plan.now.direction]} ${DIRECTION[plan.now.direction]} now, until ${tideLabel(plan.now.to).toLowerCase()} tide at ${hhmm(plan.now.until)}.`));
+  }
+
+  for (const day of plan.days) {
+    const block = el('div', 'tide-day');
+    block.appendChild(el('span', 'tide-day-name', dayLabel(day.date, now)));
+    const list = el('ul', 'tide-phases');
+    for (const p of day.phases) {
+      const state = p.current ? ' is-now' : (p.past ? ' is-past' : '');
+      const item = el('li', `tide-phase tide-${p.direction}${state}`);
+      const range = p.start
+        ? `${clock(p.start, day.key)} to ${clock(p.end, day.key)}`
+        : `until ${clock(p.end, day.key)}`;
+      const height = p.toHeight === null ? '' : ` ${p.toHeight.toFixed(1)} m`;
+      item.appendChild(el('span', 'tide-dir', `${ARROW[p.direction]} ${DIRECTION[p.direction]}`));
+      item.appendChild(el('span', 'tide-range', range));
+      item.appendChild(el('span', 'tide-height', `${tideLabel(p.to).toLowerCase()}${height}`));
+      const when = p.current ? ', happening now' : (p.past ? ', already over' : '');
+      item.setAttribute('aria-label',
+        `${DIRECTION[p.direction]} ${p.start ? 'from ' : ''}${range}, to ${tideLabel(p.to).toLowerCase()} tide${height}${when}`);
       list.appendChild(item);
     }
-    row.appendChild(list);
-    box.appendChild(row);
+    block.appendChild(list);
+    box.appendChild(block);
   }
   return box;
 }
@@ -217,7 +243,7 @@ export function renderHero(target, summary, {
   target.appendChild(el('p', 'hero-answer', bestLine(summary.best, now)));
   if (summary.days?.length) target.appendChild(renderDayStrip(summary.days, now, { onDay }));
   target.appendChild(metricsGrid(summary));
-  if (summary.tideDays?.length) target.appendChild(renderTideTimes(summary.tideDays, now));
+  if (summary.tidePlan?.days.length) target.appendChild(renderTideTimes(summary.tidePlan, now));
 }
 
 export function metricsGrid(summary) {
@@ -228,7 +254,7 @@ export function metricsGrid(summary) {
       ? `${Math.round(summary.wind.speed)} km/h ${compass(summary.wind.direction)}`.trim()
       : DASH,
   ));
-  grid.appendChild(metric('Tide', summary.tide.state ?? DASH));
+  grid.appendChild(metric('Tide', summary.tide.state ? tideWords(summary.tide.state) : DASH));
   grid.appendChild(metric(
     'Swell',
     Number.isFinite(summary.swell.height) ? `${summary.swell.height.toFixed(1)} m` : DASH,

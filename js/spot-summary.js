@@ -73,26 +73,55 @@ export function dayStrip(hours, now = new Date(), maxDays = 7) {
   return [...byDay.values()].sort((a, b) => (a.key < b.key ? -1 : 1)).slice(0, maxDays);
 }
 
-// Highs and lows for today and the next day, grouped by day. Today's turns
-// that are already over stay in the list, marked past, so the day reads whole.
-export function tideTimes(tides, now = new Date(), maxDays = 2) {
-  const today = utcDayKey(now);
-  const byDay = new Map();
-  for (const t of tides) {
-    const key = utcDayKey(t.time);
-    if (key < today) continue;
-    if (!byDay.has(key)) {
-      if (byDay.size >= maxDays) break;
-      byDay.set(key, { key, date: t.time, turns: [] });
-    }
-    byDay.get(key).turns.push({
-      type: t.type,
-      time: t.time,
-      height: Number.isFinite(t.height) ? t.height : null,
-      past: t.time <= now,
+const DAY_MS = 86400000;
+const dayStart = (key) => new Date(`${key}T00:00:00Z`);
+
+// Stretches between turns, each with both clock times, so the tide never
+// reads as an instant. A stretch over midnight is listed on both days.
+export function tidePhases(tides, now = new Date(), maxDays = 2) {
+  const phases = [];
+  // Before the first turn in the data there is no start time, only an end.
+  if (tides.length) {
+    const first = tides[0];
+    phases.push({
+      direction: first.type === 'high' ? 'in' : 'out',
+      start: null,
+      end: first.time,
+      to: first.type,
+      toHeight: Number.isFinite(first.height) ? first.height : null,
+      past: first.time <= now,
+      current: now < first.time,
     });
   }
-  return [...byDay.values()];
+  for (let i = 1; i < tides.length; i++) {
+    const from = tides[i - 1];
+    const to = tides[i];
+    if (from.type === to.type) continue;
+    phases.push({
+      direction: to.type === 'high' ? 'in' : 'out',
+      start: from.time,
+      end: to.time,
+      to: to.type,
+      toHeight: Number.isFinite(to.height) ? to.height : null,
+      past: to.time <= now,
+      current: from.time <= now && now < to.time,
+    });
+  }
+
+  const today = utcDayKey(now);
+  const days = [];
+  for (let d = 0; d < maxDays; d++) {
+    const start = new Date(dayStart(today).getTime() + d * DAY_MS);
+    const end = new Date(start.getTime() + DAY_MS);
+    const inDay = phases.filter((p) => p.end > start && (p.start === null || p.start < end));
+    if (inDay.length) days.push({ key: utcDayKey(start), date: start, phases: inDay });
+  }
+
+  const current = phases.find((p) => p.current) ?? null;
+  return {
+    now: current ? { direction: current.direction, until: current.end, to: current.to } : null,
+    days,
+  };
 }
 
 export function summariseSpot(hours, windows, tides, now = new Date()) {
@@ -122,7 +151,7 @@ export function summariseSpot(hours, windows, tides, now = new Date()) {
       ? { start: upcoming.start, end: upcoming.end, score: upcoming.peakFinal }
       : null,
     days: dayStrip(hours, now),
-    tideDays: tideTimes(tides, now),
+    tidePlan: tidePhases(tides, now),
     best: upcoming
       ? { start: upcoming.start, end: upcoming.end, tide: windowTide(upcoming, tides, hours) }
       : null,

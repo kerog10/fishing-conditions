@@ -1,7 +1,7 @@
 import { compass, scoreBand } from './format.js';
 import {
   actionButton, loadingBlock, skeleton, failureBlock, verdictRow, bestLine, renderDayStrip,
-  renderTideTimes,
+  renderTideTimes, tideWords,
 } from './ui.js';
 
 const el = (tag, className, text) => {
@@ -17,7 +17,7 @@ function conditionsLine(summary) {
     bits.push(`Wind ${Math.round(summary.wind.speed)} km/h ${compass(summary.wind.direction)}`.trim());
   }
   if (Number.isFinite(summary.swell?.height)) bits.push(`Swell ${summary.swell.height.toFixed(1)} m`);
-  if (summary.tide?.state) bits.push(`Tide ${summary.tide.state}`);
+  if (summary.tide?.state) bits.push(`Tide ${tideWords(summary.tide.state).toLowerCase()}`);
   return bits.join(' · ');
 }
 
@@ -54,7 +54,7 @@ export function renderPlaceSheet(target, place, {
     }
     const line = conditionsLine(summary);
     if (line) body.appendChild(el('p', 'sheet-conditions', line));
-    if (summary.tideDays?.length) body.appendChild(renderTideTimes(summary.tideDays, now));
+    if (summary.tidePlan?.days.length) body.appendChild(renderTideTimes(summary.tidePlan, now));
   }
   target.appendChild(body);
 

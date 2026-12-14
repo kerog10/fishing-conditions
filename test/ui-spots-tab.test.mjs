@@ -41,7 +41,7 @@ test('a card with no intel renders the lines it always did', () => {
 
   const texts = textsOf(target);
   assert.ok(texts.includes('Umkomaas'), 'spot name missing');
-  assert.ok(texts.some((t) => /rising/.test(t)), 'tide line missing');
+  assert.ok(texts.some((t) => /Coming in/.test(t)), 'tide line missing');
   assert.ok(texts.some((t) => /km\/h/.test(t)), 'wind line missing');
   assert.equal(texts.some((t) => /recent video/.test(t)), false, 'unexpected intel line');
 });
