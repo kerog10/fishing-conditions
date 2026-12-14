@@ -37,23 +37,23 @@ export function initMap(elementId, onPick) {
   const saved = L.layerGroup().addTo(map);
   const hotspots = L.layerGroup().addTo(map);
 
-  const pick = (lat, lon) => {
+  const mark = (lat, lon) => {
     previewMarker.setLatLng([lat, lon]);
     saveLastSpot(lat, lon, map.getZoom());
-    onPick({ lat, lon });
   };
 
-  map.on('click', (e) => pick(e.latlng.lat, e.latlng.lng));
+  map.on('click', (e) => {
+    mark(e.latlng.lat, e.latlng.lng);
+    onPick({ lat: e.latlng.lat, lon: e.latlng.lng });
+  });
 
   return {
     start,
     // True for a first visit: nothing has been picked yet, so there is no
     // place worth previewing on launch.
     isFirstVisit: start === DEFAULT_VIEW,
-    // Leaflet measures zero inside a closed <details>, so the map must be told
-    // to re-measure when the disclosure opens. rAF rather than a bare call:
-    // the toggle event fires before the browser has laid the element out. A
-    // timeout would be a guess about how long that takes.
+    // Leaflet measures zero inside a hidden panel, so re-measure once the Map
+    // screen is laid out. rAF waits for that layout.
     invalidateSize() {
       requestAnimationFrame(() => map.invalidateSize());
     },
@@ -63,9 +63,10 @@ export function initMap(elementId, onPick) {
       const c = map.getCenter();
       return { lat: c.lat, lon: c.lng };
     },
+    // Moves without calling onPick: the caller previews the place itself, by name.
     moveTo(lat, lon, zoom = 12) {
       map.setView([lat, lon], zoom);
-      pick(lat, lon);
+      mark(lat, lon);
     },
     // A tap saves bare coordinates; a search or starter beach then names them,
     // so the next launch shows "Scottburgh" rather than "-30.287, 30.760".

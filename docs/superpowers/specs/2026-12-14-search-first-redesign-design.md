@@ -1,14 +1,21 @@
 # Search-first redesign: find a spot, see how it will be
 
-Status: changes 1, 2, 3, 4 and 5 built on 2026-12-14. Changes 6, 7 and 8 not
-started. Written 2026-12-14.
+Status: changes 1 to 7 and 9 built on 2026-12-14. Change 8, the restyle,
+waits for the owner to choose the web-components library. Written 2026-12-14.
 
 Change 3 computes the strip from the scored hours (`dayStrip` in
 `js/spot-summary.js`) rather than through `buildComparison`, so a spot card
-does not pay for sun and moon maths it never shows.
+does not pay for sun and moon maths it never shows. The "Week at a glance"
+grid repeated the strips, so it and `buildComparison` were removed.
 
-Change 1 shipped without the place sheet: picking a quick pick or a result
-previews it in the hero card, where "Save this spot" now lives.
+Change 6: the place sheet (`js/ui-sheet.js`) shows over Spots and Map. On
+7 days the table is its full view, so the sheet steps aside there and comes
+back on Spots or Map until it is closed. The hero card now shows only the
+saved spot, by name.
+
+Change 7: the bottom bar has four entries, not three. "7 days" stays
+beside Spots, Map and Learn, because hiding the table behind a day tap left
+no way back to it. The map is its own screen and the hero steps aside there.
 
 ## Goal
 
@@ -133,6 +140,26 @@ into the place sheet.
 | 6 | Turn the preview into a place sheet that slides up over the page. It holds the strip, the Best line and Save. Tapping a day opens the existing detailed table for it. | 5, 7 | M |
 | 7 | Make the map a destination rather than a disclosure, behind a bottom bar or a renamed tab. | 2 | M |
 | 8 | Finish design sub-project C: restyle spot cards, feed cards, the week grid and the 7-day table in the token system. | 7 | L |
+| 9 | Loading feedback everywhere data is on its way. See below. | 9 | M |
+
+### Change 9: loading feedback
+
+Added 2026-12-14 at the owner's request: the app gives little sign that
+data is on its way. Today the only signal is a small spinner in the status
+line under the hero card, which is often below the fold.
+
+| Where | What the user sees now | Fix |
+|---|---|---|
+| Hero, while a picked place loads | The "Pick a spot" welcome block, as if nothing happened | A loading hero: the place name, a spinner and "Getting the forecast…", with placeholder blocks for the score, the Best line and the strip |
+| Spot cards on launch | A "–" score and "No tide data here", which reads as a fact, not a wait | A shimmering placeholder card until that spot's forecast arrives, and per card, not all or nothing |
+| Search while typing | Nothing until results land | A small spinner inside the search field while a look-up is in flight |
+| Fishing report, hotspots, videos | Sections appear suddenly and push the page down | Fixed-height placeholders while the feeds load, removed if a feed is missing |
+| "Use my location" | Status line text only | The button itself shows a spinner and is disabled until it resolves |
+| "Save this spot" | The button is replaced by "Saved" | A short confirmation, such as "Saved to My spots", that also points to where it went |
+| A failed load | Red text in the status line | The same message inside the card that failed, with a "Try again" button |
+
+Placeholders must respect `prefers-reduced-motion`: no shimmer, a still
+grey block instead. Spinners get `role="status"` text for screen readers.
 
 Changes 1, 2, 4 and 5 are small and independent. They can ship this week and
 answer most of the discoverability problem on their own.

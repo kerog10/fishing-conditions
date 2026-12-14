@@ -6,25 +6,31 @@ estuary fishing.
 
 No API keys. No signups. No backend.
 
-Search a beach or town in the always-visible search bar, or tap the map, to
-preview a place. Focusing the empty search bar offers your location, saved
-spots and popular beaches. Tap "Save this spot" under the forecast to keep it.
-Up to 6 saved spots are compared as a grid of best-score-per-day; tap any cell to jump to that
-spot's detail for that day.
+Search a beach or town in the always-visible search bar, or tap the map, and
+a panel slides up with that place's score, best window and 7-day strip.
+Focusing the empty search bar offers your location, saved spots and popular
+beaches. Tap "Save this spot" in the panel to keep it, up to 6 spots. Every
+saved spot gets a coloured strip of each day's best score; tap a day to jump
+to that spot's detail for that day.
+
+While anything loads, the app says so where the answer will appear: grey
+placeholders, a spinner in the search box, a busy location button. A failed
+load shows its message in the card that failed, with a "Try again" button.
 
 A first visit opens on a choice rather than a forecast for open sea: use your
 location, or pick one of four starter beaches (`CONFIG.starters`, with
 coordinates copied from the gazetteer). Under the score, the hero card gives
 the plain answer: "Best: Tomorrow 05:00–08:00, pushing tide."
 
-Three tabs: **Spots** ranks every saved spot by its current score, with tide
-state, wind and the next good window on each card, plus a week-at-a-glance
-grid. It also carries the human intelligence — the latest KZN fishing report,
+A bottom bar with four screens: **Spots** ranks every saved spot by its
+current score, with tide state, wind and the next good window on each card.
+It also carries the human intelligence — the latest KZN fishing report,
 a ranked list of hotspots, and recent videos from local anglers. **7 days**
 shows one spot at a time as a Windguru-style forecast table: thirteen rows of
 readings against 3-hourly columns, colour-banded by severity, marked where the
 weather models disagree, and scroll-snapped a day at a time. Tap any column
-for the reasons behind that slot's score. **Learn** carries the reference
+for the reasons behind that slot's score. **Map** is a full screen to tap any
+point on the coast. **Learn** carries the reference
 material: how to read a beach for rips, gullies and sandbanks, and the knots
 and traces for rock-and-surf and estuary fishing. It is static content - no
 forecast, no feed, no network.

@@ -3,18 +3,20 @@ import { loadMarks, matchMarks, mergePlaces } from './marks.js';
 import { scoreHours } from './score.js';
 import { findWindows } from './windows.js';
 import { summariseDays, tideExtremes } from './daily.js';
-import { buildComparison } from './compare.js';
 import { load as loadCache, save as saveCache, clearAll, clearCaches } from './cache.js';
 import { loadSpots, saveSpots, addSpot, removeSpot, makeSpot } from './spots.js';
 import { initMap } from './map.js';
-import { renderHero, renderWindows, renderSpotResults, highlightResult, setStatus, ageNotice } from './ui.js';
+import {
+  renderHero, renderWindows, renderSpotResults, highlightResult, setStatus, ageNotice,
+  loadingBlock, skeleton,
+} from './ui.js';
 import { buildTable } from './table.js';
 import { renderTable } from './ui-table.js';
-import { renderSpotChips, renderCompare, renderPreview } from './ui-compare.js';
+import { renderSpotChips } from './ui-chips.js';
+import { renderPlaceSheet } from './ui-sheet.js';
 import { createSuggester, quickPicks } from './suggest.js';
 import { CONFIG } from './config.js';
 import { createTabs } from './tabs.js';
-import { initialMapOpen, readMapOpen, rememberMapOpen } from './map-disclosure.js';
 import { summariseSpot } from './spot-summary.js';
 import { renderSpotsTab } from './ui-spots-tab.js';
 import { loadFeed, currentEntry } from './feed.js';
@@ -31,17 +33,15 @@ const $ = (id) => document.getElementById(id);
 
 const els = {
   status: $('status'),
-  spotName: $('spot-name'),
+  heroCard: $('hero-card'),
   now: $('now-bar'),
   windows: $('windows'),
   days: $('days'),
+  daysPlace: $('days-place'),
   spots: $('spots'),
-  preview: $('preview'),
-  mapDetails: $('map-details'),
+  sheet: $('place-sheet'),
   appMenu: $('app-menu'),
   resetApp: $('reset-app'),
-  compare: $('compare'),
-  compareSection: $('compare-section'),
   searchForm: $('spot-search-form'),
   search: $('spot-search'),
   results: $('spot-results'),
@@ -49,8 +49,12 @@ const els = {
   feed: $('feed'),
   videos: $('videos'),
   hotspots: $('hotspots'),
-  panels: { spots: $('panel-spots'), days: $('panel-days'), learn: $('panel-learn') },
-  tabButtons: { spots: $('tab-spots'), days: $('tab-days'), learn: $('tab-learn') },
+  panels: {
+    spots: $('panel-spots'), days: $('panel-days'), map: $('panel-map'), learn: $('panel-learn'),
+  },
+  tabButtons: {
+    spots: $('tab-spots'), days: $('tab-days'), map: $('tab-map'), learn: $('tab-learn'),
+  },
 };
 
 const state = {
@@ -59,12 +63,16 @@ const state = {
   // a property of the spot's timezone, and every astronomy call needs it to
   // line up with hours that carry local wall-clock times stamped as UTC.
   scored: new Map(),
-  active: null,   // spot id, or null while a preview is showing
-  preview: null,  // {lat, lon, name, hours, offset}
+  failed: new Map(),  // saved spot id -> error message
+  active: null,       // the saved spot the hero shows
+  preview: null,      // {lat, lon, name, hours, offset, error} for the place sheet
   openDay: null,
   openSlot: null,
   feed: null,
   videos: null,
+  feedLoading: true,
+  videosLoading: true,
+  locating: false,
   hotspots: [],
 };
 
@@ -72,44 +80,51 @@ const marineNote = (hasMarine) => (hasMarine
   ? ''
   : 'No tide or swell data here — scoring on weather and solunar only.');
 
+// What the 7-day tab shows: the open place if there is one, else the saved spot.
 function shown() {
-  if (state.active) {
-    const spot = state.spots.find((s) => s.id === state.active);
-    const data = state.scored.get(state.active);
-    return spot && data ? { spot, ...data } : null;
+  if (state.preview) {
+    return state.preview.hours
+      ? { spot: state.preview, hours: state.preview.hours, offset: state.preview.offset }
+      : null;
   }
-  return state.preview?.hours
-    ? { spot: state.preview, hours: state.preview.hours, offset: state.preview.offset }
-    : null;
+  const spot = state.spots.find((s) => s.id === state.active);
+  const data = spot && state.scored.get(spot.id);
+  return data ? { spot, ...data } : null;
 }
 
-function nearestIndex(hours, now = Date.now()) {
-  let best = 0;
-  let gap = Infinity;
-  hours.forEach((h, i) => {
-    const d = Math.abs(h.time - now);
-    if (d < gap) { gap = d; best = i; }
-  });
-  return best;
-}
+const summaryOf = (hours, now = new Date()) => summariseSpot(hours, findWindows(hours), tideExtremes(hours), now);
 
 // Geolocation needs a secure context, so over a plain-http LAN address the
 // button is left out rather than offered and then refused.
 const canLocate = Boolean(globalThis.isSecureContext && navigator.geolocation);
 
 function goTo(lat, lon, name) {
-  // moveTo fires onPick with bare coordinates; this call wins with the name.
   map.moveTo(lat, lon);
   previewPoint(lat, lon, name);
 }
 
+function setLocating(on) {
+  state.locating = on;
+  paintDetail();
+  paintSpotCards();
+}
+
 function locate() {
+  if (state.locating) return;
+  setLocating(true);
   setStatus(els.status, 'Finding your location…', false, true);
   navigator.geolocation.getCurrentPosition(
-    (pos) => goTo(pos.coords.latitude, pos.coords.longitude, 'My location'),
-    (err) => setStatus(els.status, err.code === err.PERMISSION_DENIED
-      ? 'Location is blocked. Pick a beach or tap the map instead.'
-      : 'Could not find your location. Pick a beach or tap the map instead.', true),
+    (pos) => {
+      setLocating(false);
+      setStatus(els.status, '');
+      goTo(pos.coords.latitude, pos.coords.longitude, 'My location');
+    },
+    (err) => {
+      setLocating(false);
+      setStatus(els.status, err.code === err.PERMISSION_DENIED
+        ? 'Location is blocked. Pick a beach or tap the map instead.'
+        : 'Could not find your location. Pick a beach or tap the map instead.', true);
+    },
     { timeout: 10000, maximumAge: 600000 },
   );
 }
@@ -118,7 +133,8 @@ const startOptions = () => ({
   starters: CONFIG.starters,
   onStarter: (s) => goTo(s.lat, s.lon, s.name),
   onLocate: canLocate ? locate : undefined,
-  onPickSpot: () => { els.mapDetails.open = true; },
+  onPickSpot: () => tabs.select('map'),
+  locating: state.locating,
 });
 
 // Opens the 7-day tab on one day, or on today when dayKey is null.
@@ -135,23 +151,49 @@ function showDay(dayKey) {
   });
 }
 
-function paintDetail() {
-  const view = shown();
-  const now = new Date();
+function retrySaved(id) {
+  const spot = state.spots.find((s) => s.id === id);
+  if (spot) loadSaved(spot);
+}
 
-  // No spot yet: the hero says so and offers a way in, rather than leaving
-  // whatever the last spot rendered sitting there.
-  if (!view) {
+function paintHero(now) {
+  const spot = state.spots.find((s) => s.id === state.active);
+  if (!spot) {
     renderHero(els.now, null, { now, ...startOptions() });
     return;
   }
-
-  els.spotName.textContent = view.spot.name;
-  const windows = findWindows(view.hours);
-  renderHero(els.now, summariseSpot(view.hours, windows, tideExtremes(view.hours), now), {
+  const data = state.scored.get(spot.id);
+  renderHero(els.now, data ? summaryOf(data.hours, now) : null, {
     now,
-    onDay: showDay,
+    name: spot.name,
+    loading: !data && !state.failed.has(spot.id),
+    error: data ? '' : (state.failed.get(spot.id) ?? ''),
+    onRetry: () => retrySaved(spot.id),
+    onDay: (key) => {
+      state.preview = null;
+      paintSheet();
+      showDay(key);
+    },
+    ...startOptions(),
   });
+}
+
+function paintDays(now) {
+  const view = shown();
+  if (!view) {
+    els.daysPlace.replaceChildren();
+    if (state.preview) {
+      els.daysPlace.appendChild(loadingBlock(`Getting the forecast for ${state.preview.name}…`));
+    } else {
+      els.daysPlace.textContent = 'Pick a spot to see its next 7 days.';
+    }
+    els.windows.replaceChildren();
+    els.days.replaceChildren();
+    return;
+  }
+
+  els.daysPlace.textContent = view.spot.name;
+  const windows = findWindows(view.hours);
   renderWindows(els.windows, windows, now);
   renderTable(
     els.days,
@@ -169,33 +211,76 @@ function paintDetail() {
   );
 }
 
-function paintCompare() {
-  const entries = state.spots
-    .filter((s) => state.scored.has(s.id))
-    .map((s) => {
-      const { hours, offset } = state.scored.get(s.id);
-      return { spot: s, days: summariseDays(hours, s.lat, s.lon, offset) };
-    });
+function paintDetail() {
+  const now = new Date();
+  paintHero(now);
+  paintDays(now);
+}
 
-  // One spot is not a comparison; the day grid below already covers it.
-  els.compareSection.hidden = entries.length < 2;
-  renderCompare(els.compare, buildComparison(entries), new Date(), {
-    onCell(spotId, dayKey) {
-      state.active = spotId;
-      state.preview = null;
-      state.openDay = dayKey;
-      state.openSlot = null;
-      renderPreview(els.preview, null);
-      paintChips();
-      paintDetail();
-      tabs.select('days');
-      els.days.scrollIntoView({ behavior: 'smooth', block: 'start' });
+function previewId() {
+  return state.preview ? makeSpot(state.preview.lat, state.preview.lon).id : null;
+}
+
+function savePreview() {
+  const p = state.preview;
+  const spot = makeSpot(p.lat, p.lon, p.name);
+  const result = addSpot(state.spots, spot);
+  if (result.error) return;
+  state.spots = result.spots;
+  saveSpots(state.spots);
+  if (p.hours) state.scored.set(spot.id, { hours: p.hours, offset: p.offset });
+  state.active = spot.id;
+  paintSheet();
+  paintChips();
+  paintSpotCards();
+  paintDetail();
+}
+
+function closeSheet() {
+  state.preview = null;
+  state.openDay = null;
+  state.openSlot = null;
+  paintSheet();
+  paintChips();
+  paintDetail();
+}
+
+// The sheet floats over Spots and Map. On 7 days the table is its full view,
+// and Learn has nothing to do with a place, so it steps aside there.
+function paintSheet() {
+  const p = state.preview;
+  const visible = Boolean(p) && ['spots', 'map'].includes(tabs.current());
+  document.body.classList.toggle('sheet-open', visible);
+  if (!visible) {
+    renderPlaceSheet(els.sheet, null);
+    return;
+  }
+
+  const already = state.spots.some((s) => s.id === previewId());
+  const full = state.spots.length >= CONFIG.spots.max;
+  renderPlaceSheet(els.sheet, {
+    name: p.name,
+    loading: !p.hours && !p.error,
+    error: p.hours ? '' : p.error,
+    summary: p.hours ? summaryOf(p.hours) : null,
+    saved: already,
+    canSave: !already && !full,
+    reason: full ? `You can save up to ${CONFIG.spots.max} spots.` : '',
+  }, {
+    onClose: closeSheet,
+    onSave: savePreview,
+    onDay: showDay,
+    onRetry: () => previewPoint(p.lat, p.lon, p.name),
+    onShowSpots() {
+      closeSheet();
+      tabs.select('spots');
+      els.spotCards.scrollIntoView({ behavior: 'smooth', block: 'start' });
     },
   });
 }
 
 const tabs = createTabs({
-  names: ['spots', 'days', 'learn'],
+  names: ['spots', 'days', 'map', 'learn'],
   onChange: () => paintTabs(),
 });
 
@@ -214,7 +299,12 @@ function paintTabs() {
     els.tabButtons[name].setAttribute('aria-selected', String(selected));
     els.tabButtons[name].tabIndex = selected ? 0 : -1;
   }
+  // The map is a screen of its own, so the score card steps aside for it.
+  els.heroCard.hidden = tabs.current() === 'map';
+  if (tabs.current() === 'map') map.invalidateSize();
   if (tabs.current() === 'spots') paintSpotCards();
+  paintSheet();
+  globalThis.scrollTo?.({ top: 0 });
 }
 
 renderLearn(els.panels.learn, LEARN, SECTIONS);
@@ -231,18 +321,24 @@ for (const name of tabs.names) {
   });
 }
 
+function placeholder(target, text) {
+  target.hidden = false;
+  target.replaceChildren(loadingBlock(text), skeleton(['line', 'line', 'line-short']));
+}
+
 function paintFeed() {
   const now = new Date();
-  renderFeedCard(els.feed, currentEntry(state.feed), now);
+  if (state.feedLoading) placeholder(els.feed, 'Loading the fishing report…');
+  else renderFeedCard(els.feed, currentEntry(state.feed), now);
   // Both feeds load independently, so this runs correctly whichever arrives
   // first -- buildHotspots treats a missing feed as no evidence.
   state.hotspots = buildHotspots(state.videos, state.feed, now);
   renderHotspots(els.hotspots, state.hotspots, now);
-  renderVideoList(els.videos, pickVideos(state.videos), now);
+  if (state.videosLoading) placeholder(els.videos, 'Loading recent videos…');
+  else renderVideoList(els.videos, pickVideos(state.videos), now);
 
   // `map` is a const declared further down this file, so this is only safe
-  // because paintFeed is never called at module top level -- the earliest
-  // caller is paintTabs() below initMap.
+  // because paintFeed is never called at module top level.
   map.setHotspots(state.hotspots, (name) => {
     tabs.select('spots');
     document.getElementById(hotspotRowId(name))?.scrollIntoView({
@@ -256,16 +352,17 @@ function paintSpotCards() {
   paintFeed();
   const now = new Date();
   const intel = attachIntel(state.spots, state.hotspots);
-  // paintTabs() can run before refreshSavedSpots() resolves, so a spot may not
-  // be scored yet. Keep it in the list with a null-score summary rather than
-  // hiding it (and tripping the "no spots saved" empty state on cold start).
   const cards = state.spots
     .map((s) => {
-      const { hours = [] } = state.scored.get(s.id) ?? {};
+      const data = state.scored.get(s.id);
+      let status;
+      if (!data) status = state.failed.has(s.id) ? 'error' : 'loading';
       return {
         spot: s,
-        summary: summariseSpot(hours, findWindows(hours), tideExtremes(hours), now),
+        summary: summaryOf(data?.hours ?? [], now),
         intel: intel.get(s.id) ?? null,
+        status,
+        error: state.failed.get(s.id),
       };
     })
     // Best first: the whole point of the tab is "which one right now".
@@ -275,12 +372,14 @@ function paintSpotCards() {
     onOpen(id, dayKey = null) {
       state.active = id;
       state.preview = null;
-      renderPreview(els.preview, null);
+      paintSheet();
       paintChips();
       showDay(dayKey);
     },
     onRemove: removeSpotById,
+    onRetry: retrySaved,
     start: startOptions(),
+    now,
   });
 }
 
@@ -290,7 +389,7 @@ async function clearEverything() {
     : 'Clear every cached forecast and start fresh?';
   // eslint-disable-next-line no-alert
   if (!globalThis.confirm(what)) return;
-  setStatus(els.status, 'Resetting…');
+  setStatus(els.status, 'Resetting…', false, true);
   clearAll();
   // Awaited, unlike the localStorage wipe: the reload below would otherwise
   // race the deletion and could be served the very shell being deleted.
@@ -303,11 +402,12 @@ async function clearEverything() {
 function removeSpotById(id) {
   state.spots = removeSpot(state.spots, id);
   state.scored.delete(id);
+  state.failed.delete(id);
   saveSpots(state.spots);
   if (state.active === id) state.active = state.spots[0]?.id ?? null;
   paintChips();
-  paintCompare();
   paintSpotCards();
+  paintSheet();
   paintDetail();
 }
 
@@ -316,61 +416,23 @@ function selectSpot(id) {
   state.preview = null;
   state.openDay = null;
   state.openSlot = null;
-  renderPreview(els.preview, null);
   const spot = state.spots.find((s) => s.id === id);
   if (spot) map.setPreview(spot.lat, spot.lon);
+  paintSheet();
   paintChips();
   paintDetail();
 }
 
 function paintChips() {
-  renderSpotChips(els.spots, state.spots, state.active, {
+  renderSpotChips(els.spots, state.spots, state.preview ? null : state.active, {
     onSelect: selectSpot,
     onRemove: removeSpotById,
   });
   map.setMarkers(state.spots, state.active);
 }
 
-function paintPreviewBar() {
-  if (!state.preview) {
-    renderPreview(els.preview, null);
-    return;
-  }
-
-  const id = makeSpot(state.preview.lat, state.preview.lon).id;
-  const already = state.spots.some((s) => s.id === id);
-  const full = state.spots.length >= CONFIG.spots.max;
-  const hours = state.preview.hours;
-
-  renderPreview(els.preview, {
-    name: state.preview.name,
-    score: hours?.length ? hours[nearestIndex(hours)].final : null,
-    canAdd: !already && !full,
-    reason: already ? 'Saved' : (full ? `Limit is ${CONFIG.spots.max} spots` : ''),
-  }, {
-    onAdd() {
-      const spot = makeSpot(state.preview.lat, state.preview.lon, state.preview.name);
-      const result = addSpot(state.spots, spot);
-      if (result.error) return;
-      state.spots = result.spots;
-      saveSpots(state.spots);
-      if (state.preview.hours) {
-        state.scored.set(spot.id, { hours: state.preview.hours, offset: state.preview.offset });
-      }
-      state.active = spot.id;
-      state.preview = null;
-      paintPreviewBar();
-      paintChips();
-      paintCompare();
-      paintSpotCards();
-      paintDetail();
-    },
-  });
-}
-
-// Cached data paints immediately, then the network revalidates. navigator.onLine
-// is deliberately not consulted: it reports that a link exists, not that
-// anything is reachable, so a dead cell connection still claims to be online.
+// Falls back to the cache when the network fails. navigator.onLine is not
+// consulted: it reports that a link exists, not that anything is reachable.
 async function loadSpotData(lat, lon) {
   const cached = loadCache(lat, lon);
   let payload = cached?.payload ?? null;
@@ -398,62 +460,69 @@ let pending = 0;
 async function previewPoint(lat, lon, name = '') {
   const token = ++pending;
   if (name) map.nameLastSpot(lat, lon, name);
-  state.active = null;
   state.openDay = null;
   state.openSlot = null;
-  state.preview = {
-    lat, lon, name: name || `${lat.toFixed(3)}, ${lon.toFixed(3)}`, hours: null, offset: 0,
-  };
+  const label = name || `${lat.toFixed(3)}, ${lon.toFixed(3)}`;
+  state.preview = { lat, lon, name: label, hours: null, offset: 0, error: '' };
+
+  // The sheet only shows on Spots and Map, so a pick made elsewhere moves there.
+  if (!['spots', 'map'].includes(tabs.current())) tabs.select('spots');
+
+  // A forecast saved earlier shows straight away, while a fresh one loads.
+  const cached = loadCache(lat, lon)?.payload;
+  if (cached) Object.assign(state.preview, score(cached, lat, lon));
+
   paintChips();
-  paintPreviewBar();
-  setStatus(els.status, 'Loading forecast…', false, true);
+  paintSheet();
+  paintDetail();
 
   const { payload, stale, error, ageMs } = await loadSpotData(lat, lon);
   // A newer point was tapped while this was in flight; its result wins.
-  if (token !== pending) return;
+  if (token !== pending || !state.preview) return;
 
   if (!payload) {
-    setStatus(els.status, `Could not load a forecast: ${error.message}`, true);
+    state.preview.error = `Could not load a forecast. ${error.message}`;
+    paintSheet();
+    paintDetail();
     return;
   }
 
   Object.assign(state.preview, score(payload, lat, lon));
-  paintPreviewBar();
+  paintSheet();
   paintDetail();
   setStatus(els.status, stale ? ageNotice(ageMs) : marineNote(payload.hasMarine), stale);
 }
 
-async function refreshSavedSpots() {
-  const results = await Promise.all(state.spots.map(async (spot) => ({
-    spot,
-    payload: (await loadSpotData(spot.lat, spot.lon)).payload,
-  })));
+// Each spot paints as soon as its own forecast lands, not when all have.
+async function loadSaved(spot) {
+  const cached = loadCache(spot.lat, spot.lon)?.payload;
+  if (cached) state.scored.set(spot.id, score(cached, spot.lat, spot.lon));
+  state.failed.delete(spot.id);
+  paintSpotCards();
+  paintDetail();
 
-  for (const { spot, payload } of results) {
-    if (payload) state.scored.set(spot.id, score(payload, spot.lat, spot.lon));
-  }
-  paintCompare();
+  const { payload, error } = await loadSpotData(spot.lat, spot.lon);
+  // Removed while loading: nothing left to paint.
+  if (!state.spots.some((s) => s.id === spot.id)) return;
+  if (payload) state.scored.set(spot.id, score(payload, spot.lat, spot.lon));
+  else if (!state.scored.has(spot.id)) state.failed.set(spot.id, `Could not load the forecast. ${error.message}`);
   paintSpotCards();
   paintDetail();
 }
 
+const refreshSavedSpots = () => Promise.all(state.spots.map(loadSaved));
+
 const map = initMap('map', ({ lat, lon }) => previewPoint(lat, lon));
-
-// The map lives in a <details> so the score is the first thing on screen.
-// Leaflet cannot measure itself while that is closed, hence invalidateSize.
-els.mapDetails.open = initialMapOpen(readMapOpen(), state.spots.length);
-if (els.mapDetails.open) map.invalidateSize();
-
-els.mapDetails.addEventListener('toggle', () => {
-  rememberMapOpen(els.mapDetails.open);
-  if (els.mapDetails.open) map.invalidateSize();
-});
 
 // Reset lives in the menu, away from everyday controls, because it wipes
 // every saved spot.
 els.resetApp.addEventListener('click', () => {
   els.appMenu.open = false;
   clearEverything();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && e.target !== els.search && !els.sheet.hidden) closeSheet();
 });
 
 // --- Place search -----------------------------------------------------------
@@ -478,6 +547,23 @@ async function searchPlaces(term) {
   }
 }
 
+// A spinner in the search box while any look-up is still out.
+let searching = 0;
+async function trackedSearch(term) {
+  searching += 1;
+  els.searchForm.classList.add('is-searching');
+  els.search.setAttribute('aria-busy', 'true');
+  try {
+    return await searchPlaces(term);
+  } finally {
+    searching -= 1;
+    if (!searching) {
+      els.searchForm.classList.remove('is-searching');
+      els.search.removeAttribute('aria-busy');
+    }
+  }
+}
+
 function choose(r) {
   closeSuggestions();
   suggester.cancel();
@@ -488,14 +574,13 @@ function choose(r) {
   if (r.spotId) {
     els.search.value = '';
     selectSpot(r.spotId);
+    if (tabs.current() === 'map' || tabs.current() === 'learn') tabs.select('spots');
     return;
   }
   const name = [r.name, r.admin, r.country].filter(Boolean).join(', ');
   els.search.value = name;
-  // moveTo fires onPick, which previews the bare coordinates; this call
-  // re-previews with the place name and wins because it bumps pending.
-  map.moveTo(r.lat, r.lon);
-  previewPoint(r.lat, r.lon, name);
+  els.search.blur();
+  goTo(r.lat, r.lon, name);
 }
 
 function closeSuggestions() {
@@ -526,7 +611,7 @@ function moveActive(step) {
 }
 
 const suggester = createSuggester({
-  search: searchPlaces,
+  search: trackedSearch,
   // An emptied box goes back to the quick picks rather than to nothing.
   onResults: (results, term) => (term ? showSuggestions(results) : showQuickPicks()),
   // A failed look-up while typing is not worth an error banner: the next
@@ -576,7 +661,7 @@ els.searchForm.addEventListener('submit', async (e) => {
   suggester.cancel();
   setStatus(els.status, 'Searching…', false, true);
   try {
-    const results = await searchPlaces(term);
+    const results = await trackedSearch(term);
     if (!results.length) {
       setStatus(els.status, `No match for “${term}”.`, true);
       closeSuggestions();
@@ -593,12 +678,11 @@ els.searchForm.addEventListener('submit', async (e) => {
   }
 });
 
+if (state.spots.length) state.active = state.spots[0].id;
 paintChips();
 paintTabs();
 
 if (state.spots.length) {
-  state.active = state.spots[0].id;
-  paintChips();
   refreshSavedSpots();
 } else if (map.isFirstVisit) {
   // The default view is open sea off Durban, not a spot. Ask instead.
@@ -611,12 +695,14 @@ if (state.spots.length) {
 // without it and the card appears whenever it arrives.
 loadFeed().then((feed) => {
   state.feed = feed;
+  state.feedLoading = false;
   paintFeed();
 });
 
 // Same reasoning: the video list is extra context, never a prerequisite.
 loadVideos().then((videos) => {
   state.videos = videos;
+  state.videosLoading = false;
   paintFeed();
 });
 

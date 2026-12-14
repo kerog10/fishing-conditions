@@ -337,3 +337,42 @@ test('without geolocation the location button is left out', () => {
 
   assert.doesNotMatch(heroText(target), /Use my location/);
 });
+
+const findClass = (node, cls) => (String(node.className).split(' ').includes(cls) ? node
+  : node.children.map((c) => findClass(c, cls)).find(Boolean));
+
+test('a loading hero names the spot and shows a spinner, not the welcome', () => {
+  installDom();
+  const target = makeNode();
+
+  renderHero(target, null, { name: 'Warner Beach', loading: true, starters: [], onPickSpot: () => {} });
+
+  assert.match(heroText(target), /Warner Beach/);
+  assert.match(heroText(target), /Getting the forecast/);
+  assert.equal(findClass(target, 'loading-line').attributes.role, 'status');
+  assert.doesNotMatch(heroText(target), /Pick a spot/);
+});
+
+test('a failed hero shows the error with Try again', () => {
+  installDom();
+  const target = makeNode();
+  let retried = 0;
+
+  renderHero(target, null, { name: 'Warner Beach', error: 'Could not load the forecast.', onRetry: () => { retried += 1; } });
+  findClass(target, 'retry').listeners.click();
+
+  assert.match(heroText(target), /Could not load the forecast/);
+  assert.equal(retried, 1);
+});
+
+test('while locating, the location button is busy and disabled', () => {
+  installDom();
+  const target = makeNode();
+
+  renderHero(target, null, { onLocate: () => {}, locating: true });
+  const button = findClass(target, 'hero-empty-action');
+
+  assert.equal(button.textContent, 'Finding you…');
+  assert.equal(button.disabled, true);
+  assert.equal(button.attributes['aria-busy'], 'true');
+});

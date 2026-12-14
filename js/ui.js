@@ -56,18 +56,63 @@ function metric(label, value) {
   return cell;
 }
 
-function actionButton(className, label, onClick) {
+export function actionButton(className, label, onClick) {
   const button = el('button', className, label);
   button.type = 'button';
   if (onClick) button.addEventListener('click', onClick);
   return button;
 }
 
+// A spinner and its words. role=status so a screen reader hears the wait too.
+export function loadingBlock(text) {
+  const line = el('p', 'loading-line');
+  line.setAttribute('role', 'status');
+  const spin = el('span', 'spinner');
+  spin.setAttribute('aria-hidden', 'true');
+  line.appendChild(spin);
+  line.appendChild(el('span', null, text));
+  return line;
+}
+
+// Grey stand-ins for content still on its way, e.g. ['score', 'line', 'strip'].
+export function skeleton(kinds) {
+  const box = el('div', 'skeleton-group');
+  box.setAttribute('aria-hidden', 'true');
+  for (const kind of kinds) box.appendChild(el('div', `skeleton sk-${kind}`));
+  return box;
+}
+
+export function failureBlock(message, onRetry) {
+  const box = el('div', 'failure');
+  box.setAttribute('role', 'alert');
+  box.appendChild(el('p', 'failure-text', message));
+  if (onRetry) box.appendChild(actionButton('retry', 'Try again', onRetry));
+  return box;
+}
+
+export function verdictRow(score) {
+  const band = scoreBand(score);
+  const verdict = el('div', 'hero-verdict');
+  verdict.appendChild(el('span', 'hero-score', String(score)));
+  verdict.appendChild(el('span', 'hero-word', VERDICTS[band]));
+  return verdict;
+}
+
 // The first-run choices: where you are, or a known beach. Shared by the hero
 // and the empty Spots tab so a new angler meets the same offer in both.
-export function renderGetStarted(target, { starters = [], onLocate, onStarter, onPickSpot } = {}) {
+export function renderGetStarted(target, {
+  starters = [], onLocate, onStarter, onPickSpot, locating = false,
+} = {}) {
   const actions = el('div', 'start-actions');
-  if (onLocate) actions.appendChild(actionButton('hero-empty-action', 'Use my location', onLocate));
+  if (onLocate) {
+    const button = actionButton('hero-empty-action', locating ? 'Finding you…' : 'Use my location', onLocate);
+    if (locating) {
+      button.disabled = true;
+      button.classList.add('is-busy');
+      button.setAttribute('aria-busy', 'true');
+    }
+    actions.appendChild(button);
+  }
   if (onPickSpot) actions.appendChild(actionButton('start-secondary', 'Open the map', onPickSpot));
   target.appendChild(actions);
 
@@ -121,25 +166,36 @@ export function bestLine(best, now = new Date()) {
 
 // The answer the app exists to give, rendered large. Everything here comes
 // from summariseSpot; there is deliberately no second computation path.
-export function renderHero(target, summary, { now = new Date(), onDay, ...start } = {}) {
+export function renderHero(target, summary, {
+  now = new Date(), onDay, name = '', loading = false, error = '', onRetry, ...start
+} = {}) {
   target.replaceChildren();
   target.classList.remove(...BANDS);
 
+  if (name) target.appendChild(el('p', 'hero-name', name));
+
+  if (loading) {
+    target.appendChild(loadingBlock('Getting the forecast…'));
+    target.appendChild(skeleton(['score', 'line', 'strip']));
+    return;
+  }
+  if (error) {
+    target.appendChild(failureBlock(error, onRetry));
+    return;
+  }
   if (!summary || summary.score === null || summary.score === undefined) {
     target.appendChild(emptyHero(start));
     return;
   }
 
-  const band = scoreBand(summary.score);
-  target.classList.add(`band-${band}`);
-
-  const verdict = el('div', 'hero-verdict');
-  verdict.appendChild(el('span', 'hero-score', String(summary.score)));
-  verdict.appendChild(el('span', 'hero-word', VERDICTS[band]));
-  target.appendChild(verdict);
+  target.classList.add(`band-${scoreBand(summary.score)}`);
+  target.appendChild(verdictRow(summary.score));
   target.appendChild(el('p', 'hero-answer', bestLine(summary.best, now)));
   if (summary.days?.length) target.appendChild(renderDayStrip(summary.days, now, { onDay }));
+  target.appendChild(metricsGrid(summary));
+}
 
+export function metricsGrid(summary) {
   const grid = el('div', 'hero-metrics');
   grid.appendChild(metric(
     'Wind',
@@ -156,7 +212,7 @@ export function renderHero(target, summary, { now = new Date(), onDay, ...start 
     'Next turn',
     summary.tide.nextTurn ? `${summary.tide.nextTurn.type} ${hhmm(summary.tide.nextTurn.time)}` : DASH,
   ));
-  target.appendChild(grid);
+  return grid;
 }
 
 export function renderWindows(target, windows, now = new Date()) {

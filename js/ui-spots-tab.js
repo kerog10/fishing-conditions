@@ -1,5 +1,7 @@
 import { scoreBand, compass, hhmm, timeRange, tideLabel } from './format.js';
-import { renderGetStarted, renderDayStrip } from './ui.js';
+import {
+  renderGetStarted, renderDayStrip, loadingBlock, skeleton, failureBlock,
+} from './ui.js';
 
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
@@ -18,7 +20,36 @@ function tideLine(tide) {
   return bits.join(' · ');
 }
 
-export function renderSpotsTab(target, cards, { onOpen, onRemove, start, now = new Date() }) {
+function removeButton(spot, onRemove) {
+  const drop = el('button', 'spot-remove', '×');
+  drop.type = 'button';
+  drop.title = `Remove ${spot.name}`;
+  drop.setAttribute('aria-label', `Remove ${spot.name}`);
+  drop.addEventListener('click', () => onRemove(spot.id));
+  return drop;
+}
+
+// A card whose forecast is on its way, or failed to arrive. A blank "–" score
+// here would read as a fact about the sea, not as a wait.
+function pendingCard(spot, status, error, { onRemove, onRetry }) {
+  const card = el('article', `spot-card spot-card-${status}`);
+  const head = el('div', 'spot-pending');
+  head.appendChild(el('span', 'spot-title', spot.name));
+  if (status === 'loading') {
+    head.appendChild(loadingBlock('Getting the forecast…'));
+    head.appendChild(skeleton(['line', 'line-short', 'strip']));
+  } else {
+    head.appendChild(failureBlock(error || 'Could not load the forecast.',
+      onRetry ? () => onRetry(spot.id) : undefined));
+  }
+  card.appendChild(head);
+  card.appendChild(removeButton(spot, onRemove));
+  return card;
+}
+
+export function renderSpotsTab(target, cards, {
+  onOpen, onRemove, onRetry, start, now = new Date(),
+}) {
   target.replaceChildren();
 
   if (!cards.length) {
@@ -27,7 +58,11 @@ export function renderSpotsTab(target, cards, { onOpen, onRemove, start, now = n
     return;
   }
 
-  for (const { spot, summary, intel } of cards) {
+  for (const { spot, summary, intel, status, error } of cards) {
+    if (status === 'loading' || status === 'error') {
+      target.appendChild(pendingCard(spot, status, error, { onRemove, onRetry }));
+      continue;
+    }
     const card = el('article', `spot-card band-${scoreBand(summary.score ?? 0)}`);
 
     // The whole card opens the spot, so the remove control sits outside the
@@ -66,13 +101,7 @@ export function renderSpotsTab(target, cards, { onOpen, onRemove, start, now = n
       }));
     }
 
-    const drop = el('button', 'spot-remove', '×');
-    drop.type = 'button';
-    drop.title = `Remove ${spot.name}`;
-    drop.setAttribute('aria-label', `Remove ${spot.name}`);
-    drop.addEventListener('click', () => onRemove(spot.id));
-    card.appendChild(drop);
-
+    card.appendChild(removeButton(spot, onRemove));
     target.appendChild(card);
   }
 }

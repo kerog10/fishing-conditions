@@ -21,45 +21,38 @@
   </details>
   <form id="spot-search-form" class="search" role="search">
     <label for="spot-search" class="visually-hidden">Search a beach or town</label>
-    <input id="spot-search" type="search" placeholder="Search a beach or town" autocomplete="off"
-           role="combobox" aria-controls="spot-results" aria-expanded="false" aria-autocomplete="list">
+    <span class="search-field">
+      <input id="spot-search" type="search" placeholder="Search a beach or town" autocomplete="off"
+             role="combobox" aria-controls="spot-results" aria-expanded="false" aria-autocomplete="list">
+    </span>
     <button type="submit">Find</button>
   </form>
   <ul id="spot-results" class="results" role="listbox" aria-label="Place suggestions" hidden></ul>
 </header>
 
 <main>
-  <details id="map-details" class="map-details">
-    <summary class="map-summary">Map &mdash; tap to pick a spot</summary>
-    <div id="map" aria-label="Pick a fishing spot"></div>
-  </details>
+  <p id="status" class="status" role="status"></p>
 
-  <div class="hero-card">
+  <div id="hero-card" class="hero-card">
     <section id="now-bar" class="now-bar" aria-label="Right now"></section>
-    <section id="preview" class="preview" aria-live="polite" hidden></section>
-    <p id="status" class="status" role="status"></p>
-  </div>
-
-  <div class="tabs" role="tablist" aria-label="Views">
-    <button id="tab-spots" class="tab" role="tab" type="button" aria-controls="panel-spots" aria-selected="true">Spots</button>
-    <button id="tab-days" class="tab" role="tab" type="button" aria-controls="panel-days" aria-selected="false" tabindex="-1">7 days</button>
-    <button id="tab-learn" class="tab" role="tab" type="button" aria-controls="panel-learn" aria-selected="false" tabindex="-1">Learn</button>
   </div>
 
   <section id="panel-spots" role="tabpanel" aria-labelledby="tab-spots">
     <h2 class="section-heading">My spots</h2>
     <div id="spot-cards" class="spot-cards"></div>
-    <section id="compare-section" aria-labelledby="compare-heading" hidden>
-      <h2 id="compare-heading">Week at a glance</h2>
-      <div id="compare"></div>
-    </section>
     <h2 class="section-heading">This week in KZN</h2>
     <section id="feed" class="feed" aria-label="Latest fishing report"></section>
     <section id="hotspots" class="hotspots" aria-label="Recent hotspots" hidden></section>
     <section id="videos" class="videos" aria-label="Recent videos" hidden></section>
   </section>
 
+  <section id="panel-map" class="map-panel" role="tabpanel" aria-labelledby="tab-map" hidden>
+    <p class="map-hint">Tap anywhere on the coast to check it.</p>
+    <div id="map" aria-label="Pick a fishing spot"></div>
+  </section>
+
   <section id="panel-days" role="tabpanel" aria-labelledby="tab-days" hidden>
+    <p id="days-place" class="days-place"></p>
     <div id="spots" class="spots" aria-label="Saved spots"></div>
     <section aria-labelledby="windows-heading">
       <h2 id="windows-heading">Best windows</h2>
@@ -80,6 +73,29 @@
     Do not use it for navigation or bar crossings.
   </p>
 </main>
+
+<section id="place-sheet" class="place-sheet" aria-label="Selected place" hidden></section>
+
+<nav class="bottom-bar" aria-label="Views">
+  <div class="bottom-tabs" role="tablist" aria-label="Views">
+    <button id="tab-spots" class="tab" role="tab" type="button" aria-controls="panel-spots" aria-selected="true">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>Spots</span>
+    </button>
+    <button id="tab-days" class="tab" role="tab" type="button" aria-controls="panel-days" aria-selected="false" tabindex="-1">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>
+      <span>7 days</span>
+    </button>
+    <button id="tab-map" class="tab" role="tab" type="button" aria-controls="panel-map" aria-selected="false" tabindex="-1">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg>
+      <span>Map</span>
+    </button>
+    <button id="tab-learn" class="tab" role="tab" type="button" aria-controls="panel-learn" aria-selected="false" tabindex="-1">
+      <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>
+      <span>Learn</span>
+    </button>
+  </div>
+</nav>
 
 <script src="vendor/leaflet.js"></script>
 <script type="module" src="js/main.js"></script>

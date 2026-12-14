@@ -136,3 +136,28 @@ test('the empty state offers the starter beaches when given them', () => {
   beach.listeners.click();
   assert.deepEqual(picked, ['Warner Beach']);
 });
+
+test('a spot still loading shows a placeholder card, not a dash score', () => {
+  const target = makeElement('div');
+
+  renderSpotsTab(target, [card({ status: 'loading', summary: { score: null } })], handlers);
+  const texts = textsOf(target);
+
+  assert.ok(texts.includes('Umkomaas'));
+  assert.ok(texts.some((t) => /Getting the forecast/.test(t)));
+  assert.equal(texts.includes('–'), false);
+  assert.equal(texts.some((t) => /No tide data/.test(t)), false);
+});
+
+test('a spot that failed to load offers Try again for that spot', () => {
+  const target = makeElement('div');
+  const retried = [];
+
+  renderSpotsTab(target, [card({ status: 'error', error: 'Could not load the forecast.', summary: { score: null } })], {
+    ...handlers, onRetry: (id) => retried.push(id),
+  });
+  flatten(target).find((n) => n.className === 'retry').listeners.click();
+
+  assert.ok(textsOf(target).includes('Could not load the forecast.'));
+  assert.deepEqual(retried, ['s1']);
+});
