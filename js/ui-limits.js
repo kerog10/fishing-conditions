@@ -9,8 +9,20 @@ const el = (tag, className, text) => {
   return node;
 };
 
-function row(rule, now) {
+function picture(rule, image) {
+  if (!image) return el('span', 'limit-pic is-empty');
+  const img = el('img', 'limit-pic');
+  img.src = image.src;
+  img.alt = rule.name;
+  img.loading = 'lazy';
+  img.width = 88;
+  img.height = 56;
+  return img;
+}
+
+function row(rule, now, image) {
   const item = el('li', 'limit-row');
+  item.appendChild(picture(rule, image));
   const left = el('div', 'limit-fish');
   left.appendChild(el('span', 'limit-name', rule.name));
   if (rule.aka) left.appendChild(el('span', 'limit-aka', rule.aka));
@@ -30,7 +42,7 @@ function row(rule, now) {
 }
 
 export function renderLimits(target, {
-  limits, protectedList, general, checked, source, now = new Date(),
+  limits, protectedList, general, checked, source, images = {}, now = new Date(),
 }) {
   target.replaceChildren();
   target.appendChild(el('h2', 'guide-section', 'Size and bag limits'));
@@ -57,7 +69,7 @@ export function renderLimits(target, {
   target.appendChild(filter);
 
   const list = el('ul', 'limits-list');
-  const rows = limits.map((rule) => ({ rule, node: row(rule, now) }));
+  const rows = limits.map((rule) => ({ rule, node: row(rule, now, images[rule.name]) }));
   for (const r of rows) list.appendChild(r.node);
   target.appendChild(list);
 
@@ -82,4 +94,26 @@ export function renderLimits(target, {
   const rules = el('ul', 'limits-general');
   for (const text of general) rules.appendChild(el('li', null, text));
   target.appendChild(rules);
+
+  const credited = limits.filter((r) => images[r.name]);
+  if (credited.length) target.appendChild(credits(credited, images));
+}
+
+// The licences on these pictures ask for the author to be named.
+function credits(rules, images) {
+  const box = el('details', 'limits-credits');
+  box.appendChild(el('summary', null, 'Picture credits'));
+  const list = el('ul');
+  for (const rule of rules) {
+    const image = images[rule.name];
+    const item = el('li', null, `${rule.name}: ${image.credit}, ${image.license}. `);
+    const link = el('a', null, 'Source');
+    link.href = image.page;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    item.appendChild(link);
+    list.appendChild(item);
+  }
+  box.appendChild(list);
+  return box;
 }

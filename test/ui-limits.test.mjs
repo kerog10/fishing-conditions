@@ -24,7 +24,9 @@ const flatten = (node) => [node, ...node.children.flatMap(flatten)];
 const textsOf = (node) => flatten(node).map((n) => n.textContent).filter(Boolean);
 const byClass = (node, cls) => flatten(node).filter((n) => String(n.className).split(' ').includes(cls));
 
-function render(now = new Date('2026-12-14T09:00:00')) {
+const { FISH_IMAGES } = await import('../js/fish-images.js');
+
+function render(now = new Date('2026-12-14T09:00:00'), images = {}) {
   const target = makeElement('section');
   renderLimits(target, {
     limits: content.LIMITS,
@@ -32,10 +34,31 @@ function render(now = new Date('2026-12-14T09:00:00')) {
     general: content.GENERAL,
     checked: content.LIMITS_CHECKED,
     source: content.LIMITS_SOURCE,
+    images,
     now,
   });
   return target;
 }
+
+test('rows with a picture show it, named for the fish, and credit it', () => {
+  const target = render(undefined, FISH_IMAGES);
+  const pics = byClass(target, 'limit-pic').filter((n) => n.tagName === 'img');
+  assert.equal(pics.length, Object.keys(FISH_IMAGES).length);
+  assert.ok(pics.some((p) => p.alt === 'Shad' && p.src === FISH_IMAGES.Shad.src));
+  assert.ok(pics.every((p) => p.loading === 'lazy'));
+  assert.equal(byClass(target, 'is-empty').length, content.LIMITS.length - pics.length);
+  const credits = byClass(target, 'limits-credits')[0];
+  assert.ok(textsOf(credits).some((t) => t.startsWith(`Shad: ${FISH_IMAGES.Shad.credit}`)));
+});
+
+test('every picture names a real fish and a file that exists', async () => {
+  const { existsSync } = await import('node:fs');
+  for (const [name, image] of Object.entries(FISH_IMAGES)) {
+    assert.ok(content.LIMITS.some((r) => r.name === name), name);
+    assert.ok(existsSync(new URL(`../${image.src}`, import.meta.url)), image.src);
+    assert.ok(image.credit && image.license && image.page.startsWith('https://'), name);
+  }
+});
 
 test('every fish gets a row with its size and bag', () => {
   const target = render();

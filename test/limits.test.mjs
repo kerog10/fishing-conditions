@@ -61,6 +61,9 @@ test('the filter matches a name or another name, ignoring case', () => {
   assert.equal(matchesFish(rule('Black musselcracker'), 'POENSKOP'), true);
   assert.equal(matchesFish(rule('Shad'), 'garrick'), false);
   assert.equal(matchesFish(rule('Shad'), '  '), true);
+  assert.equal(matchesFish(rule('Baardman'), 'elf'), false, 'must not match inside Tasselfish');
+  assert.equal(matchesFish(rule('White musselcracker'), 'cracker'), false);
+  assert.equal(matchesFish(rule('White musselcracker'), 'muss'), true);
 });
 
 test('the page carries a check date and the permit rule', () => {

@@ -20,7 +20,22 @@ function line(label, text) {
   return p;
 }
 
-export function renderBait(target, { baits, rules, limits = [] }) {
+function head(entry, image) {
+  const top = el('div', 'bait-head');
+  if (image) {
+    const img = el('img', 'limit-pic');
+    img.src = image.src;
+    img.alt = entry.fish;
+    img.loading = 'lazy';
+    img.width = 88;
+    img.height = 56;
+    top.appendChild(img);
+  }
+  top.appendChild(el('h3', 'guide-title', entry.fish));
+  return top;
+}
+
+export function renderBait(target, { baits, rules, limits = [], images = {} }) {
   target.replaceChildren();
   target.appendChild(el('h2', 'guide-section', 'Bait guide'));
   target.appendChild(el('p', 'limits-intro', 'What common KZN fish take, and where and when to find them.'));
@@ -28,7 +43,7 @@ export function renderBait(target, { baits, rules, limits = [] }) {
   const list = el('div', 'bait-list');
   for (const entry of baits) {
     const card = el('article', 'bait-card');
-    card.appendChild(el('h3', 'guide-title', entry.fish));
+    card.appendChild(head(entry, images[entry.limit]));
     const chips = el('ul', 'bait-chips');
     chips.setAttribute('aria-label', `Baits for ${entry.fish}`);
     for (const b of entry.baits) chips.appendChild(el('li', 'bait-chip', b));

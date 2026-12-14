@@ -979,7 +979,8 @@ body.sheet-open { padding-bottom: calc(68px + 340px + env(safe-area-inset-bottom
   border: 1px solid var(--line); border-radius: var(--radius-lg);
   background: var(--surface); box-shadow: var(--shadow-sm);
 }
-.bait-card .guide-title { margin: 0 0 var(--space-2); }
+.bait-head { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-2); }
+.bait-card .guide-title { margin: 0; }
 .bait-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0 0 var(--space-2); padding: 0; list-style: none; }
 .bait-chip {
   padding: 2px var(--space-2); border-radius: var(--radius-full);
@@ -1009,7 +1010,14 @@ body.sheet-open { padding-bottom: calc(68px + 340px + env(safe-area-inset-bottom
 }
 .limit-row:first-child { border-top: 0; }
 .limit-row[hidden] { display: none; }
-.limit-fish { display: flex; flex-direction: column; min-width: 0; }
+.limit-fish { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.limit-pic {
+  flex: none; width: 88px; height: 56px; object-fit: contain;
+  border-radius: var(--radius-md); background: var(--surface-sunk);
+}
+.limits-credits { margin-top: var(--space-4); font-size: var(--text-sm); color: var(--ink-muted); }
+.limits-credits summary { cursor: pointer; }
+.limits-credits ul { padding-left: var(--space-4); }
 .limit-name { font-weight: 650; color: var(--ink); }
 .limit-aka { font-size: var(--text-sm); color: var(--ink-muted); }
 .limit-season { margin-top: var(--space-1); font-size: var(--text-sm); color: var(--ink-muted); }

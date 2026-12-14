@@ -35,6 +35,7 @@ import {
 import { renderLimits } from './ui-limits.js';
 import { BAITS, BAIT_RULES } from './bait-content.js';
 import { renderBait } from './ui-bait.js';
+import { FISH_IMAGES } from './fish-images.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -346,13 +347,14 @@ renderLearn(els.panels.learn, LEARN, SECTIONS);
     general: GENERAL,
     checked: LIMITS_CHECKED,
     source: LIMITS_SOURCE,
+    images: FISH_IMAGES,
   });
 
   const bait = document.createElement('section');
   bait.className = 'bait';
   bait.setAttribute('aria-label', 'Bait guide');
   box.after(bait);
-  renderBait(bait, { baits: BAITS, rules: BAIT_RULES, limits: LIMITS });
+  renderBait(bait, { baits: BAITS, rules: BAIT_RULES, limits: LIMITS, images: FISH_IMAGES });
 }
 
 for (const name of tabs.names) {
@@ -595,6 +597,7 @@ document.addEventListener('keydown', (e) => {
 // typed text instead of picking a suggestion.
 let suggestions = [];
 let activeIndex = -1;
+let quickPicksShown = false;
 
 const marks = loadMarks();
 
@@ -647,6 +650,7 @@ function choose(r) {
 }
 
 function closeSuggestions() {
+  quickPicksShown = false;
   suggestions = [];
   activeIndex = -1;
   els.results.hidden = true;
@@ -655,6 +659,7 @@ function closeSuggestions() {
 }
 
 function showSuggestions(results) {
+  quickPicksShown = false;
   suggestions = results;
   activeIndex = -1;
   renderSpotResults(els.results, results, choose);
@@ -684,9 +689,15 @@ const suggester = createSuggester({
 
 function showQuickPicks() {
   showSuggestions(quickPicks({ canLocate, spots: state.spots, starters: CONFIG.starters }));
+  quickPicksShown = true;
 }
 
-els.search.addEventListener('input', () => suggester.query(els.search.value));
+els.search.addEventListener('input', () => {
+  // Typing hides the quick picks at once. Left up until results land, a
+  // fast tap on the first row ran "Use my location" instead of the search.
+  if (quickPicksShown && els.search.value.trim()) closeSuggestions();
+  suggester.query(els.search.value);
+});
 els.search.addEventListener('focus', () => {
   if (!els.search.value.trim()) showQuickPicks();
 });

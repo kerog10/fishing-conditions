@@ -42,7 +42,8 @@ for the reasons behind that slot's score. **Map** is a full screen to tap any
 point on the coast. **Learn** carries the reference
 material: SA size and bag limits for 26 KZN fish, with closed seasons
 flagged when they are on (`js/limits-content.js`, checked 2026-12-14
-against the MLRA regulations), a bait guide for 14 of them with where and
+against the MLRA regulations), a picture of each fish from Wikimedia Commons
+(`tools/fish-images.mjs` fetches them and their credits), a bait guide for 14 of them with where and
 when to fish and their limit (`js/bait-content.js`), then how to read a beach for rips, gullies and sandbanks, and the knots
 and traces for rock-and-surf and estuary fishing. It is static content - no
 forecast, no feed, no network.
