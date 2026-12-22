@@ -1,8 +1,54 @@
 {
   "source": "youtube",
   "url": "https://www.youtube.com/",
-  "builtAt": "2026-12-20T08:13:44.440Z",
+  "builtAt": "2026-12-22T08:57:29.973Z",
   "entries": [
+    {
+      "id": "BBV_mlt1ohU",
+      "channel": "Angler Alton",
+      "channelUrl": "https://www.youtube.com/channel/UCn3_Swied1AKTWLA7eH9dYQ",
+      "title": "Fishing for hamour (Grouper) #shorts #angleralton  #fishing",
+      "link": "https://www.youtube.com/watch?v=BBV_mlt1ohU",
+      "date": "2026-12-22T07:56:16.000Z",
+      "description": null,
+      "via": "rss",
+      "marks": [],
+      "species": []
+    },
+    {
+      "id": "kkBlm3SQfBg",
+      "channel": "Fishing Unfiltered",
+      "channelUrl": "https://www.youtube.com/channel/UCOZsf26qw8MuprQuq5Ee3DQ",
+      "title": "MASSIVE SHAD!! UMKOMAAS PIER | NON STOP BIG SHAD ACTION #bluefish#tailor#shad#Fishing#southafrica",
+      "link": "https://www.youtube.com/watch?v=kkBlm3SQfBg",
+      "date": "2026-12-22T04:37:50.000Z",
+      "description": null,
+      "via": "rss",
+      "marks": [
+        {
+          "name": "Umkomaas",
+          "region": "south",
+          "where": "title",
+          "lat": -30.20849,
+          "lon": 30.80122
+        }
+      ],
+      "species": [
+        "Shad"
+      ]
+    },
+    {
+      "id": "Dc6VoKxO3co",
+      "channel": "Juelz Visuelz",
+      "channelUrl": "https://www.youtube.com/channel/UCpBFaKuglt7taad6cx-BN5Q",
+      "title": "What my iPhone sees vs what my drone sees! 📱#DronePOV #iPhoneVsDrone #DJI # #JuelzVisuelz",
+      "link": "https://www.youtube.com/watch?v=Dc6VoKxO3co",
+      "date": "2026-12-21T10:34:26.000Z",
+      "description": "What my iPhone sees vs what my drone sees! 📱🚁 Same moment, two completely different perspectives. Patch clearly thinks drones are just expensive flying chew toys! 😂🐶\n\n#DronePOV #iPhoneVsDrone #DJI #DronePhotography #FunnyDogs #JuelzVisuelz",
+      "via": "rss",
+      "marks": [],
+      "species": []
+    },
     {
       "id": "B7F1bY6Jur4",
       "channel": "Buddyz Fishing Adventures",
@@ -608,58 +654,6 @@
       "species": [
         "Shad"
       ]
-    },
-    {
-      "id": "jDoHykEyd38",
-      "channel": "Michael and Angie Fishing Adventures",
-      "channelUrl": "https://www.youtube.com/channel/UCLsOuB7JTlIY0uz_tIyWZGA",
-      "title": "He just wanted to catch a big fish!! And this happens #margatepier #kznsouthcoast",
-      "link": "https://www.youtube.com/watch?v=jDoHykEyd38",
-      "date": "2026-12-01T05:13:26.000Z",
-      "description": "🔥 WHAT A CATCH!\n\nSinjay came to Margate Pier with one dream - to just catch a BIG fish.\n\nAnd guess what? We landed a MASSIVE fish! What a fight, what a moment, what an adventure with Michael and Angie Fishing Adventures!\n\nWatch the full catch right here from Margate Pier, South Coast, KwaZulu-Natal.\n\nWant to fish with us? Book your session with Michael and Angie Fishing Adventures - beginners, families and travelling anglers welcome!\n\n👍 LIKE, SUBSCRIBE & COMMENT \n\n📍 Location: Margate Pier, South Africa\n🎣 Hosts: Michael and Angie Fishing Adventures\n⭐ Guest: Sinjay\n#MargatePier #FishingSouthAfrica #BigFish\n\n#Fishing #FishingLife #SaltwaterFishing #ShoreFishing #SurfFishing #CatchAndRelease #SouthAfrica #KwaZuluNatal #Margate #SouthCoast #FishingAdventures #FishingVlog #FishingTrip #MonsterFish #MichaelAndAngieFishingAdventures\n#fyp #foryoupage",
-      "via": "rss",
-      "marks": [
-        {
-          "name": "Margate",
-          "region": "south",
-          "where": "body",
-          "lat": -30.86233,
-          "lon": 30.37152
-        }
-      ],
-      "species": []
-    },
-    {
-      "id": "pqzRsVwFEjE",
-      "channel": "Buddyz Fishing Adventures",
-      "channelUrl": "https://www.youtube.com/channel/UC68dR_gNnGmNYcMENCxNeWw",
-      "title": "JUST ANOTHER CAST #multiplier #conventionalcasting",
-      "link": "https://www.youtube.com/watch?v=pqzRsVwFEjE",
-      "date": "2026-11-30T15:00:24.000Z",
-      "description": "Join this channel to get access to perks:\nhttps://www.youtube.com/channel/UC68dR_gNnGmNYcMENCxNeWw/join",
-      "via": "rss",
-      "marks": [],
-      "species": []
-    },
-    {
-      "id": "bhYJJdDcmeQ",
-      "channel": "Michael and Angie Fishing Adventures",
-      "channelUrl": "https://www.youtube.com/channel/UCLsOuB7JTlIY0uz_tIyWZGA",
-      "title": "Dubai Tourist Catches His Personal Best at Margate Pier! 🦈🇿🇦 | Michael and Angie Fishing Adventures",
-      "link": "https://www.youtube.com/watch?v=bhYJJdDcmeQ",
-      "date": "2026-11-30T09:35:59.000Z",
-      "description": "🦈 WHAT AN ADVENTURE!\n\nWe had an EPIC fishing adventure at Margate Pier with Michael and Angie Fishing Adventures!\n\nOur special guest Strini flew all the way from Dubai to fish with us in South Africa - and he managed to land a GOOD SIZE SHARK! What an awesome experience and what a fight!\n\nWatch the full catch, the excitement, and the release right here from Margate Pier, South Coast, KwaZulu-Natal.\n\nIf you want to fish with us, book your session with Michael and Angie Fishing Adventures - beginners, families and travelling anglers welcome!\n\n👍 LIKE, SUBSCRIBE & COMMENT if you want to see Strini come back for round 2!\n\n📍 Location: Margate Pier, South Africa\n🎣 Hosts: Michael and Angie Fishing Adventures\n⭐ Guest: Strini from Dubai\n\n\n\n\n#SharkFishing #MargatePier #FishingSouthAfrica\n\n#Fishing #FishingLife #SaltwaterFishing #ShoreFishing #SurfFishing #Shark #CatchAndRelease #SouthAfrica #KwaZuluNatal #Margate #SouthCoast #FishingAdventures #FishingVlog #BigFish #FishingTrip #DubaiToSouthAfrica #FishingGuide`#michaelandangiefishingadventures #beach #suninternational #wildcoastsun #fyp #foryoupage #tourism #southcoasttourism #fishingcharter",
-      "via": "rss",
-      "marks": [
-        {
-          "name": "Margate",
-          "region": "south",
-          "where": "title",
-          "lat": -30.86233,
-          "lon": 30.37152
-        }
-      ],
-      "species": []
     }
   ]
 }
