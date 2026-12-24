@@ -1,8 +1,32 @@
 {
   "source": "youtube",
   "url": "https://www.youtube.com/",
-  "builtAt": "2026-12-23T08:49:39.895Z",
+  "builtAt": "2026-12-24T08:54:06.498Z",
   "entries": [
+    {
+      "id": "SqV_PGSyBxo",
+      "channel": "Keegan Pillay - Fishing South Africa",
+      "channelUrl": "https://www.youtube.com/channel/UCBMsDqoK93sB3GW5r-OvUCA",
+      "title": "#Fishing Durban #Isipingo Beach #Catchandcook #bluefish #Shad",
+      "link": "https://www.youtube.com/watch?v=SqV_PGSyBxo",
+      "date": "2026-12-23T19:30:56.000Z",
+      "description": "#fishing \n#catchandcook\n#shad\n#bluefish \n#isipingo\n\nhttps://youtu.be/S7JaAlx19lk?si=d3wGO9OhUhLXcGaf",
+      "via": "rss",
+      "marks": [],
+      "species": []
+    },
+    {
+      "id": "-yM25Zf11nw",
+      "channel": "Juelz T",
+      "channelUrl": "https://www.youtube.com/channel/UCexoxqWGHpw5fVLhk6M6mog",
+      "title": "Thoroughly enjoyed capturing some festive fun at ATKV-Natalia yesterday with Nádine☀️#JuelzT",
+      "link": "https://www.youtube.com/watch?v=-yM25Zf11nw",
+      "date": "2026-12-23T11:48:40.000Z",
+      "description": "Thoroughly enjoyed capturing some festive fun at ATKV-Natalia yesterday with Nádine☀️🎄\n\nAn awesome resort, amazing people and an incredible vibe. There’s something special about the KZN South Coast!\n\nStay tuned to Juelz Visuelz for more content from this coastal gem, coming soon! 🎥🌴\n\n#JuelzT #JuelzVisuelz #ATKVNatalia #KZNSouthCoast #FestiveSeason #ExploreKZN #NadineNet",
+      "via": "rss",
+      "marks": [],
+      "species": []
+    },
     {
       "id": "S7JaAlx19lk",
       "channel": "Keegan Pillay - Fishing South Africa",
@@ -662,30 +686,6 @@
       "species": [
         "Shad"
       ]
-    },
-    {
-      "id": "CJ_TpToDA1w",
-      "channel": "Juelz Visuelz",
-      "channelUrl": "https://www.youtube.com/channel/UCpBFaKuglt7taad6cx-BN5Q",
-      "title": "The DJI Air 3S Fly More Combo could potentially be yours for just R100 per entry. #DroneRaffle",
-      "link": "https://www.youtube.com/watch?v=CJ_TpToDA1w",
-      "date": "2026-12-03T12:23:09.000Z",
-      "description": "🚁 Could one of you be flying this drone next?\n\nThe DJI Air 3S Fly More Combo behind so many of the shots on this page could potentially be yours for just R100 per entry.\n\nA follower suggested that, instead of selling it, I should raffle it and give someone the chance to own their dream drone. I loved the idea—but first, I need to see if enough people are genuinely keen.\n\nThis is an interest check only—no payments or entries are being taken yet. If the interest is there, I’ll release the official details, rules and entry process.\n\nComment “I’M IN” below if you would enter, and tag someone who has always wanted a drone.\n\nLet’s make this happen. 🚁\n\n#DJIAir3S #DroneRaffle #DroneSouthAfrica #DurbanCreators #DroneContent #JuelzVisuelz #DJIDrone",
-      "via": "rss",
-      "marks": [],
-      "species": []
-    },
-    {
-      "id": "bIHepZYp0nk",
-      "channel": "Keegan Pillay - Fishing South Africa",
-      "channelUrl": "https://www.youtube.com/channel/UCBMsDqoK93sB3GW5r-OvUCA",
-      "title": "https://youtu.be/EkaAKOl2JQc?si=Z4es57b78zkmYwM_",
-      "link": "https://www.youtube.com/watch?v=bIHepZYp0nk",
-      "date": "2026-12-02T14:04:59.000Z",
-      "description": null,
-      "via": "rss",
-      "marks": [],
-      "species": []
     }
   ]
 }
