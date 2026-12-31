@@ -1,8 +1,32 @@
 {
   "source": "youtube",
   "url": "https://www.youtube.com/",
-  "builtAt": "2026-12-30T09:22:55.952Z",
+  "builtAt": "2026-12-31T09:28:51.524Z",
   "entries": [
+    {
+      "id": "vRf93P_CPC8",
+      "channel": "Juelz T",
+      "channelUrl": "https://www.youtube.com/channel/UCexoxqWGHpw5fVLhk6M6mog",
+      "title": "Before we start setting goals for 2027, let’s celebrate the wins of 2026! 🎉#Celebrate2026",
+      "link": "https://www.youtube.com/watch?v=vRf93P_CPC8",
+      "date": "2026-12-30T14:01:47.000Z",
+      "description": "Before we start setting goals for 2027, let’s celebrate the wins of 2026! 🎉\n\nWhat’s something you achieved this year that you’re proud of?\n\nBig or small, share your achievement in the comments so we can celebrate with you! 🙌\n\n#Celebrate2026 #ShareYourWins #Achievements #YearInReview #JuelzT",
+      "via": "rss",
+      "marks": [],
+      "species": []
+    },
+    {
+      "id": "zBnsDNg6cnw",
+      "channel": "Juelz Visuelz",
+      "channelUrl": "https://www.youtube.com/channel/UCpBFaKuglt7taad6cx-BN5Q",
+      "title": "ATKV Natalia - Summer Vacation!",
+      "link": "https://www.youtube.com/watch?v=zBnsDNg6cnw",
+      "date": "2026-12-30T12:10:34.000Z",
+      "description": "Summer holidays are in full swing at ATKV-Natalia! ☀️🌊 \n\nFrom fun in the waves to unforgettable family moments, this gem on the KZN South Coast is what summer memories are made of.\n\nStay connected to Juelz Visuelz and Juelz.T for more exciting content captured at ATKV Natalia this summer, coming your way soon! 🎥\n\n#ATKVNatalia #SummerVacation #KZNSouthCoast #FamilyHoliday #ExploreKZN #JuelzVisuelz #JuelzT",
+      "via": "rss",
+      "marks": [],
+      "species": []
+    },
     {
       "id": "9O4MRMOYzA4",
       "channel": "Kayz Adventures",
@@ -618,30 +642,6 @@
       "species": [
         "Musselcracker"
       ]
-    },
-    {
-      "id": "rzQ2OZn1Mc4",
-      "channel": "Juelz T",
-      "channelUrl": "https://www.youtube.com/channel/UCexoxqWGHpw5fVLhk6M6mog",
-      "title": "Doughed definitely delivered #DurbanFood #DurbanRestaurants #Doughed #PizzaLovers #FoodieSA #JuelzT",
-      "link": "https://www.youtube.com/watch?v=rzQ2OZn1Mc4",
-      "date": "2026-12-08T11:22:19.000Z",
-      "description": "Doughed definitely delivered 🍕🍝\n\nFrom the relaxed indoor and outdoor setup to the food, this was such a good Durban date-night spot. The whipped ricotta starter disappeared before Rach even arrived 😅, El Capo was a solid recommendation, and that pistachio cheesecake was the real highlight for me!\n\nI’ll definitely be back to work my way through more of their traditional Italian pizzas.\n\nHave you been to Doughed? What should I try next time? 👇\n\n#DurbanFood #DurbanRestaurants #Doughed #PizzaLovers #PastaLovers #DurbanEats #FoodieSA #JuelzT",
-      "via": "rss",
-      "marks": [],
-      "species": []
-    },
-    {
-      "id": "K6OPTI0KQzg",
-      "channel": "Juelz Visuelz",
-      "channelUrl": "https://www.youtube.com/channel/UCpBFaKuglt7taad6cx-BN5Q",
-      "title": "It’s Decembering in Durban! #KeDecember #Durban #BeachVibes #JuelzVisuelz",
-      "link": "https://www.youtube.com/watch?v=K6OPTI0KQzg",
-      "date": "2026-12-07T14:20:33.000Z",
-      "description": "It’s Decembering in Durban! #KeDecember #Durban #BeachVibes #JuelzVisuelz",
-      "via": "rss",
-      "marks": [],
-      "species": []
     }
   ]
 }
