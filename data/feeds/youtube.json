@@ -1,8 +1,20 @@
 {
   "source": "youtube",
   "url": "https://www.youtube.com/",
-  "builtAt": "2026-12-31T09:28:51.524Z",
+  "builtAt": "2027-01-01T09:49:20.619Z",
   "entries": [
+    {
+      "id": "czugjROdajY",
+      "channel": "Juelz Visuelz",
+      "channelUrl": "https://www.youtube.com/channel/UCpBFaKuglt7taad6cx-BN5Q",
+      "title": "What an incredible 2026! 2027 we’re waiting for you! #2026Recap #JuelzVisuelz #JuelzT",
+      "link": "https://www.youtube.com/watch?v=czugjROdajY",
+      "date": "2026-12-31T15:58:29.000Z",
+      "description": "2026 through my lens! Juelz.T and Juelz Visuelz🎥\n\nFrom incredible events and vibrant cultures to unforgettable experiences and hidden gems, it’s been an amazing year capturing the beauty and stories of our city.\n\nThank you to everyone who has been part of the journey. Here’s to more adventures, more memories and more incredible content in 2027! ❤️\n\n#2026Recap #Durban #KZN #JuelzVisuelz #JuelzT",
+      "via": "rss",
+      "marks": [],
+      "species": []
+    },
     {
       "id": "vRf93P_CPC8",
       "channel": "Juelz T",
@@ -627,20 +639,6 @@
       ],
       "species": [
         "Shad"
-      ]
-    },
-    {
-      "id": "FVK51lL3B-E",
-      "channel": "Fishing Unfiltered",
-      "channelUrl": "https://www.youtube.com/channel/UCOZsf26qw8MuprQuq5Ee3DQ",
-      "title": "BIG WHITE MUSSEL CRACKER FISHING | GREEN POINT FISHING | END OF BRUSHER SEASON #crab#fishing",
-      "link": "https://www.youtube.com/watch?v=FVK51lL3B-E",
-      "date": "2026-12-09T16:28:48.000Z",
-      "description": null,
-      "via": "rss",
-      "marks": [],
-      "species": [
-        "Musselcracker"
       ]
     }
   ]
